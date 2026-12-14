@@ -5,10 +5,10 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import com.exchange.infrastructure.store.ExpiringKeyValueStore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -25,7 +25,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class RateLimitingFilter extends OncePerRequestFilter {
 
-    private final RedisTemplate<String, Object> redisTemplate;
+    private final ExpiringKeyValueStore store;
 
     @Value("${app.rate-limit.login.max-requests:5}")
     private long loginMaxRequests;
@@ -71,12 +71,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
 
         String key = Objects.requireNonNull(buildKey(request, policy), "rate limit key");
         Duration window = Objects.requireNonNull(policy.window(), "rate limit window");
-        Long count = redisTemplate.opsForValue().increment(key);
-        if (count != null && count == 1L) {
-            redisTemplate.expire(key, window);
-        }
+        long count = store.incrementInWindow(key, window);
 
-        if (count != null && count > policy.limit()) {
+        if (count > policy.limit()) {
             log.warn("Rate limit exceeded for {} from {}", request.getRequestURI(), request.getRemoteAddr());
             response.sendError(HttpStatus.TOO_MANY_REQUESTS.value(), "Rate limit exceeded");
             return;

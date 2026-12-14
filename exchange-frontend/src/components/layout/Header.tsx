@@ -42,7 +42,6 @@ export function Header() {
     { href: "/portfolio", label: "Portfolio" },
     { href: "/trade", label: "Trade" },
     { href: "/history", label: "History" },
-    { href: "/chat", label: "AI Chat" },
   ];
 
   return (
@@ -72,6 +71,12 @@ export function Header() {
                   Corporation
                 </p>
               </div>
+              <span
+                className="ml-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.15em] rounded border border-gold-600/40 text-gold-500 bg-gold-500/10"
+                title="Simulated trading platform: fictional instruments, synthetic prices, virtual currency"
+              >
+                Simulated
+              </span>
             </Link>
 
             {/* Desktop Nav */}

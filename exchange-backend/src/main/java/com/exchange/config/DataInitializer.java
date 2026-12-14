@@ -2,6 +2,8 @@ package com.exchange.config;
 
 import com.exchange.entity.Asset;
 import com.exchange.enums.AssetType;
+import com.exchange.market.SyntheticInstrument;
+import com.exchange.market.SyntheticInstrumentCatalog;
 import com.exchange.repository.AssetRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -10,12 +12,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
- * Seeds the database with default tradeable assets on startup.
+ * Seeds the database with the fictional tradeable instruments of the synthetic market on startup.
  * - Deactivates invalid/untradeable symbols (e.g. CASH)
- * - Ensures all expected assets exist and are active
+ * - Ensures every instrument in {@link SyntheticInstrumentCatalog} exists and is active
+ * - Deactivates any previously seeded asset that is no longer part of the catalog
+ *   (for example real-world tickers left over in a database created by an older version)
  */
 @Slf4j
 @Component
@@ -23,13 +26,10 @@ import java.util.stream.Collectors;
 public class DataInitializer implements CommandLineRunner {
 
     private final AssetRepository assetRepository;
+    private final SyntheticInstrumentCatalog instrumentCatalog;
 
     /** Symbols that should never appear as tradeable assets */
-    private static final Set<String> INVALID_SYMBOLS = Set.of(
-            "CASH", "USD", "USDT",
-            // Delisted or broken on Coinbase Exchange API
-            "MATIC", "EOS", "MKR"
-    );
+    private static final Set<String> INVALID_SYMBOLS = Set.of("CASH", "USD", "USDT");
 
     @Override
     @Transactional
@@ -51,19 +51,19 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedAssets() {
-        Map<String, String> stocks = buildStockMap();
-        Map<String, String> cryptos = buildCryptoMap();
+        Map<String, SyntheticInstrument> stocks = buildStockMap();
+        Map<String, SyntheticInstrument> cryptos = buildCryptoMap();
 
         int created = 0;
         int reactivated = 0;
 
         for (var entry : stocks.entrySet()) {
-            int result = ensureAsset(entry.getKey(), entry.getValue(), AssetType.STOCK);
+            int result = ensureAsset(entry.getValue());
             if (result == 1) created++;
             if (result == 2) reactivated++;
         }
         for (var entry : cryptos.entrySet()) {
-            int result = ensureAsset(entry.getKey(), entry.getValue(), AssetType.CRYPTO);
+            int result = ensureAsset(entry.getValue());
             if (result == 1) created++;
             if (result == 2) reactivated++;
         }
@@ -101,64 +101,42 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     /**
-     * Ensure an asset exists and is active. Returns 0=existed, 1=created, 2=reactivated.
+     * Ensure an asset exists, is active and carries the catalog's fictional name/description.
+     * Returns 0=existed, 1=created, 2=reactivated.
      */
-    private int ensureAsset(String symbol, String name, AssetType type) {
-        Optional<Asset> existing = assetRepository.findBySymbol(symbol);
+    private int ensureAsset(SyntheticInstrument instrument) {
+        Optional<Asset> existing = assetRepository.findBySymbol(instrument.symbol());
         if (existing.isPresent()) {
             Asset asset = existing.get();
-            if (!Boolean.TRUE.equals(asset.getActive())) {
-                asset.setActive(true);
-                assetRepository.save(asset);
-                return 2;
-            }
-            return 0;
+            boolean reactivated = !Boolean.TRUE.equals(asset.getActive());
+            asset.setActive(true);
+            asset.setName(instrument.name());
+            asset.setType(instrument.type());
+            asset.setDescription(instrument.description());
+            assetRepository.save(asset);
+            return reactivated ? 2 : 0;
         }
         assetRepository.save(Asset.builder()
-                .symbol(symbol)
-                .name(name)
-                .type(type)
+                .symbol(instrument.symbol())
+                .name(instrument.name())
+                .type(instrument.type())
+                .description(instrument.description())
                 .active(true)
                 .build());
         return 1;
     }
 
-    // ─── 10 Stocks (Polygon free tier: 5 API calls/min) ────────────
-
-    private Map<String, String> buildStockMap() {
-        Map<String, String> m = new LinkedHashMap<>();
-        m.put("AAPL",  "Apple Inc.");
-        m.put("MSFT",  "Microsoft Corporation");
-        m.put("GOOGL", "Alphabet Inc.");
-        m.put("AMZN",  "Amazon.com Inc.");
-        m.put("NVDA",  "NVIDIA Corporation");
-        m.put("META",  "Meta Platforms Inc.");
-        m.put("TSLA",  "Tesla Inc.");
-        m.put("JPM",   "JPMorgan Chase & Co.");
-        m.put("V",     "Visa Inc.");
-        m.put("DIS",   "The Walt Disney Company");
-        return m;
+    private Map<String, SyntheticInstrument> buildStockMap() {
+        return toMap(instrumentCatalog.byType(AssetType.STOCK));
     }
 
-    // ─── 15 Cryptos (Coinbase Exchange — no rate limit issues) ───
+    private Map<String, SyntheticInstrument> buildCryptoMap() {
+        return toMap(instrumentCatalog.byType(AssetType.CRYPTO));
+    }
 
-    private Map<String, String> buildCryptoMap() {
-        Map<String, String> m = new LinkedHashMap<>();
-        m.put("BTC",   "Bitcoin");
-        m.put("ETH",   "Ethereum");
-        m.put("SOL",   "Solana");
-        m.put("XRP",   "XRP");
-        m.put("DOGE",  "Dogecoin");
-        m.put("ADA",   "Cardano");
-        m.put("AVAX",  "Avalanche");
-        m.put("DOT",   "Polkadot");
-        m.put("LINK",  "Chainlink");
-        m.put("SHIB",  "Shiba Inu");
-        m.put("LTC",   "Litecoin");
-        m.put("UNI",   "Uniswap");
-        m.put("ATOM",  "Cosmos");
-        m.put("XLM",   "Stellar");
-        m.put("AAVE",  "Aave");
+    private static Map<String, SyntheticInstrument> toMap(List<SyntheticInstrument> instruments) {
+        Map<String, SyntheticInstrument> m = new LinkedHashMap<>();
+        instruments.forEach(i -> m.put(i.symbol(), i));
         return m;
     }
 }

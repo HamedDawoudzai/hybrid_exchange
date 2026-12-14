@@ -39,3 +39,6 @@ Thumbs.db
 .env
 application-local.yml
 
+
+# Embedded H2 database files (h2 profile)
+data/

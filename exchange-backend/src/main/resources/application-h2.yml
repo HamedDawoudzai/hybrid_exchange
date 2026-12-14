@@ -1,0 +1,8 @@
+# Optional profile: embedded, file-based H2 database (PostgreSQL compatibility mode).
+# Activate with SPRING_PROFILES_ACTIVE=h2 when PostgreSQL is not installed.
+# Data is persisted under ./data/ (git-ignored). See README "Database" for trade-offs.
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/exchange-db;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;LOCK_TIMEOUT=10000
+    username: sa
+    password: ""

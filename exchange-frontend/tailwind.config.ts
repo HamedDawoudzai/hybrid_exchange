@@ -63,7 +63,17 @@ const config: Config = {
         // Elegant serif for headings
         serif: ["Georgia", "Cambria", '"Times New Roman"', "Times", "serif"],
         // Clean sans-serif for body
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        // System font stack: no web-font download, so builds work offline.
+        sans: [
+          "system-ui",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          '"Segoe UI"',
+          "Roboto",
+          '"Helvetica Neue"',
+          "Arial",
+          "sans-serif",
+        ],
         mono: ["var(--font-mono)", "monospace"],
       },
       backgroundImage: {

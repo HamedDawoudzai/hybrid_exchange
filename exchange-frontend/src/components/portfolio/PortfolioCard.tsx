@@ -16,7 +16,7 @@ export function PortfolioCard({ portfolio }: PortfolioCardProps) {
   const { deletePortfolio, isDeleting } = usePortfolios();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  const holdings = portfolio.holdings ?? [];
+  const holdings = useMemo(() => portfolio.holdings ?? [], [portfolio.holdings]);
 
   const { total, holdingsCount, profitLoss, profitLossPercent } = useMemo(() => {
     const currentValue = holdings.reduce((sum, h) => {
@@ -129,7 +129,7 @@ export function PortfolioCard({ portfolio }: PortfolioCardProps) {
               <h2 className="text-lg font-serif text-white">Delete Portfolio</h2>
             </div>
             <p className="text-neutral-300 mb-2">
-              Are you sure you want to delete <span className="font-semibold text-white">"{portfolio.name}"</span>?
+              Are you sure you want to delete <span className="font-semibold text-white">&ldquo;{portfolio.name}&rdquo;</span>?
             </p>
             <p className="text-sm text-neutral-500 mb-6">
               This will permanently remove the portfolio and all its holdings. This action cannot be undone.

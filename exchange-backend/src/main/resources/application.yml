@@ -1,5 +1,14 @@
+# =============================================================================
+# Hybrid Exchange backend - default configuration
+# -----------------------------------------------------------------------------
+# Everything here runs locally: native PostgreSQL, an in-process cache and the
+# built-in synthetic market. No external services, API keys or Docker needed.
+# Optional profiles:
+#   redis - use a natively installed Redis server for cache / rate limits / JWT blacklist
+#   h2    - use an embedded file-based H2 database instead of PostgreSQL (zero-install fallback)
+# =============================================================================
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 spring:
   config:
@@ -8,51 +17,51 @@ spring:
   application:
     name: exchange-backend
 
+  # Redis auto-configuration is disabled unless the "redis" profile is active.
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
   datasource:
-    url: jdbc:postgresql://localhost:5432/exchange_db
-    username: exchange_user
-    password: exchange_password
-    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/exchange_db}
+    # Development-only credentials for a local database. Override via environment variables.
+    username: ${DB_USERNAME:exchange_user}
+    password: ${DB_PASSWORD:exchange_password}
 
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: ${JPA_SHOW_SQL:false}
     properties:
       hibernate:
         format_sql: true
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-
-  data:
-    redis:
-      host: localhost
-      port: 6379
 
 app:
   jwt:
-    secret: your-256-bit-secret-key-here-make-it-long-and-secure-for-production-use
-    expiration: 86400000
+    # Development-only signing key. Set JWT_SECRET (>= 32 bytes) for any shared environment.
+    secret: ${JWT_SECRET:local-development-only-jwt-signing-key-change-me-0123456789}
+    expiration: ${JWT_EXPIRATION_MS:86400000}
 
-  finnhub:
-    api-key: ${FINNHUB_API_KEY:demo}
-    base-url: https://finnhub.io/api/v1
+  # Synthetic market simulation (all instruments and prices are fictional)
+  market:
+    seed: ${MARKET_SEED:20240601}
+    tick-seconds: ${MARKET_TICK_SECONDS:5}
+    octaves: 22
+    max-candles: 2000
+    samples-per-candle: 24
 
-  polygon:
-    api-key: ${POLYGON_API_KEY:demo}
-    base-url: https://api.polygon.io
+  cache:
+    # memory (default, no external service) | redis (requires the "redis" profile)
+    provider: memory
+    ttl:
+      default: PT1H
+      prices: PT5S
+      assets: PT1H
 
-  coinbase:
-    base-url: https://api.exchange.coinbase.com
-
-  ollama:
-    base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
-    model: ${OLLAMA_CHAT_MODEL:llama3.2}
-    embedding-model: ${OLLAMA_EMBED_MODEL:all-minilm}
-
-  rag:
-    enabled: ${RAG_ENABLED:true}
-    top-k: ${RAG_TOP_K:3}
-    similarity-threshold: ${RAG_SIMILARITY_THRESHOLD:0.5}
+  seed:
+    # Creates fictional development accounts (see README). Set to false to disable.
+    demo-accounts: ${SEED_DEMO_ACCOUNTS:true}
 
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001}
@@ -68,4 +77,3 @@ app:
     prices:
       max-requests: ${RATE_LIMIT_PRICES_MAX:120}
       window-seconds: ${RATE_LIMIT_PRICES_WINDOW:60}
-

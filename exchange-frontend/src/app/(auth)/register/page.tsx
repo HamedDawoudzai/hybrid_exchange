@@ -92,9 +92,9 @@ export default function RegisterPage() {
           <div className="mt-12 space-y-4 animate-slide-up" style={{ animationDelay: '0.4s' }}>
             {[
               "Multi-portfolio management",
-              "Real-time market data",
+              "Synthetic, reproducible market data",
               "Secure & encrypted platform",
-              "24/7 crypto trading"
+              "Virtual currency only - no real trades"
             ].map((benefit, i) => (
               <div key={i} className="flex items-center gap-3">
                 <span className="w-1.5 h-1.5 rounded-full bg-gold-600"></span>

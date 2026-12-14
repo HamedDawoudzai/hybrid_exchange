@@ -1,7 +1,9 @@
 package com.exchange.controller;
 
+import com.exchange.infrastructure.store.ExpiringKeyValueStore;
+import com.exchange.market.MarketDataProvider;
+import com.exchange.market.MarketSimulationProperties;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,15 +21,19 @@ import java.util.Map;
 public class HealthController {
 
     private final DataSource dataSource;
-    private final RedisConnectionFactory redisConnectionFactory;
+    private final ExpiringKeyValueStore keyValueStore;
+    private final MarketDataProvider marketDataProvider;
+    private final MarketSimulationProperties marketProperties;
 
     @GetMapping
     public ResponseEntity<Map<String, Object>> health() {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("status", "UP");
+        result.put("mode", "SIMULATION");
         result.put("timestamp", Instant.now().toString());
         result.put("database", checkDatabase());
-        result.put("redis", checkRedis());
+        result.put("cache", checkCache());
+        result.put("market", marketInfo());
         return ResponseEntity.ok(result);
     }
 
@@ -35,6 +41,7 @@ public class HealthController {
         Map<String, Object> db = new LinkedHashMap<>();
         try (Connection conn = dataSource.getConnection()) {
             db.put("status", conn.isValid(2) ? "UP" : "DOWN");
+            db.put("product", conn.getMetaData().getDatabaseProductName());
         } catch (Exception e) {
             db.put("status", "DOWN");
             db.put("error", e.getMessage());
@@ -42,15 +49,18 @@ public class HealthController {
         return db;
     }
 
-    private Map<String, Object> checkRedis() {
-        Map<String, Object> redis = new LinkedHashMap<>();
-        try {
-            String pong = redisConnectionFactory.getConnection().ping();
-            redis.put("status", pong != null ? "UP" : "DOWN");
-        } catch (Exception e) {
-            redis.put("status", "DOWN");
-            redis.put("error", e.getMessage());
-        }
-        return redis;
+    private Map<String, Object> checkCache() {
+        Map<String, Object> cache = new LinkedHashMap<>();
+        cache.put("backend", keyValueStore.backend());
+        cache.put("status", keyValueStore.isAvailable() ? "UP" : "DOWN");
+        return cache;
+    }
+
+    private Map<String, Object> marketInfo() {
+        Map<String, Object> market = new LinkedHashMap<>();
+        market.put("provider", marketDataProvider.name());
+        market.put("seed", marketProperties.getSeed());
+        market.put("tickSeconds", marketProperties.getTickSeconds());
+        return market;
     }
 }

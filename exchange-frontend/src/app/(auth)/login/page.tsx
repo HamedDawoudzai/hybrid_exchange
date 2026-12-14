@@ -82,7 +82,7 @@ export default function LoginPage() {
           
           {/* Tagline */}
           <p className="text-center text-neutral-400 max-w-md text-base leading-relaxed animate-slide-up" style={{ animationDelay: '0.3s' }}>
-            Access global markets with confidence. Trade stocks and cryptocurrency on a platform built for discerning investors.
+            Trade fictional stocks and crypto-assets on a fully simulated exchange using virtual currency.
           </p>
 
           {/* Stats or features */}
@@ -92,8 +92,8 @@ export default function LoginPage() {
               <p className="text-[10px] uppercase tracking-[0.2em] text-neutral-500 mt-1">Trading</p>
             </div>
             <div className="text-center border-x border-neutral-800 px-8">
-              <p className="text-2xl font-serif text-white">100+</p>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-neutral-500 mt-1">Assets</p>
+              <p className="text-2xl font-serif text-white">20</p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-neutral-500 mt-1">Fictional Assets</p>
             </div>
             <div className="text-center">
               <p className="text-2xl font-serif text-white">Secure</p>

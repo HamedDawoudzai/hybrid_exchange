@@ -27,21 +27,21 @@ public class AssetServiceImpl implements AssetService {
     private final PriceService priceService;
 
     /**
-     * List endpoints return asset metadata WITHOUT live prices.
-     * Prices are fetched individually via /api/prices/stock/{symbol}
-     * and /api/prices/crypto/{symbol} to respect Polygon rate limits (5/min).
+     * List endpoints include the current synthetic quote for every asset. (Prices were previously
+     * omitted here to stay within an external market-data API's rate limit; the local synthetic
+     * market has no such limit, and the trade page relies on these prices.)
      */
 
     @Override
     public List<AssetResponse> getAllAssets() {
         List<Asset> assets = assetRepository.findByActiveTrue();
-        return assets.stream().map(this::toAssetResponse).collect(Collectors.toList());
+        return assets.stream().map(this::toAssetResponseWithPrice).collect(Collectors.toList());
     }
 
     @Override
     public List<AssetResponse> getAssetsByType(AssetType type) {
         List<Asset> assets = assetRepository.findByTypeAndActiveTrue(type);
-        return assets.stream().map(this::toAssetResponse).collect(Collectors.toList());
+        return assets.stream().map(this::toAssetResponseWithPrice).collect(Collectors.toList());
     }
 
     @Override
@@ -69,23 +69,6 @@ public class AssetServiceImpl implements AssetService {
                             .build();
                     return assetRepository.save(Objects.requireNonNull(newAsset, "newAsset must not be null"));
                 });
-    }
-
-    /**
-     * Build response WITHOUT price (used for list endpoints).
-     */
-    private AssetResponse toAssetResponse(Asset asset) {
-        return AssetResponse.builder()
-                .id(asset.getId())
-                .symbol(asset.getSymbol())
-                .name(asset.getName())
-                .type(asset.getType())
-                .description(asset.getDescription())
-                .logoUrl(asset.getLogoUrl())
-                .currentPrice(null)
-                .priceChange24h(null)
-                .priceChangePercent24h(null)
-                .build();
     }
 
     /**

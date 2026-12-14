@@ -1,20 +1,23 @@
 package com.exchange.security;
 
-import org.springframework.data.redis.core.StringRedisTemplate;
+import com.exchange.infrastructure.store.ExpiringKeyValueStore;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.util.Date;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 
-/** Redis-backed JWT blacklist */
+/**
+ * JWT blacklist for logged-out tokens. Entries live until the token's own expiry.
+ * Backed by {@link ExpiringKeyValueStore} (in-memory by default, Redis when enabled).
+ */
 @Component
 public class TokenBlacklistService {
     private static final String PREFIX = "blacklist:jwt:";
-    private final StringRedisTemplate stringRedisTemplate;
+    private final ExpiringKeyValueStore store;
 
-    public TokenBlacklistService(StringRedisTemplate stringRedisTemplate) {
-        this.stringRedisTemplate = stringRedisTemplate;
+    public TokenBlacklistService(ExpiringKeyValueStore store) {
+        this.store = store;
     }
 
     public void blacklist(String token, Date expiresAt) {
@@ -22,11 +25,11 @@ public class TokenBlacklistService {
         Objects.requireNonNull(expiresAt, "expiresAt must not be null");
         long ttlMillis = expiresAt.getTime() - System.currentTimeMillis();
         if (ttlMillis <= 0) return;
-        stringRedisTemplate.opsForValue().set(PREFIX + token, "1", ttlMillis, TimeUnit.MILLISECONDS);
+        store.put(PREFIX + token, "1", Duration.ofMillis(ttlMillis));
     }
 
     public boolean isBlacklisted(String token) {
         if (token == null || token.isEmpty()) return false;
-        return stringRedisTemplate.opsForValue().get(PREFIX + token) != null;
+        return store.get(PREFIX + token).isPresent();
     }
 }

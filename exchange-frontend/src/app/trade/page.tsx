@@ -83,7 +83,7 @@ export default function TradePage() {
                 </span>
                 <span className="font-serif">Assets</span>
               </div>
-              {/* Live indicator */}
+              {/* Simulated feed indicator */}
               <div className="flex items-center gap-3 text-xs">
                 {isFetching && !isLoading && (
                   <span className="flex items-center gap-1 text-gold-500">
@@ -96,9 +96,12 @@ export default function TradePage() {
                     Updated {lastUpdate}
                   </span>
                 )}
-                <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-success-500/10 text-success-500 border border-success-500/20">
+                <span
+                  className="flex items-center gap-1 px-2 py-1 rounded-full bg-success-500/10 text-success-500 border border-success-500/20"
+                  title="Prices come from the local synthetic market simulator"
+                >
                   <span className="w-1.5 h-1.5 rounded-full bg-success-500 animate-pulse" />
-                  LIVE
+                  SIMULATED FEED
                 </span>
               </div>
             </CardTitle>

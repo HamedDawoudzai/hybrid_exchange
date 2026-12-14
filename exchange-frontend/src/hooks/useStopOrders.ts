@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { stopOrderApi } from "@/lib/api";
-import type { StopOrder, StopOrderRequest, StopOrderStatus } from "@/types";
+import type { StopOrderRequest, StopOrderStatus } from "@/types";
 
 export function useStopOrders(status?: StopOrderStatus) {
   const queryClient = useQueryClient();

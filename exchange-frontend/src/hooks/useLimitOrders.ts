@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { limitOrderApi } from "@/lib/api";
-import type { LimitOrder, LimitOrderRequest, LimitOrderStatus } from "@/types";
+import type { LimitOrderRequest, LimitOrderStatus } from "@/types";
 
 export function useLimitOrders(status?: LimitOrderStatus) {
   const queryClient = useQueryClient();

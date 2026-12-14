@@ -1,7 +1,7 @@
 "use client";
 
 import { useWatchlist } from "@/hooks/useWatchlist";
-import { formatCurrency, formatNumber } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import Link from "next/link";
 import { toast } from "sonner";
 

@@ -1,0 +1,13 @@
+# Optional profile: use a natively installed Redis server (no Docker required).
+# Activate with SPRING_PROFILES_ACTIVE=redis
+spring:
+  autoconfigure:
+    exclude: []
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+app:
+  cache:
+    provider: redis

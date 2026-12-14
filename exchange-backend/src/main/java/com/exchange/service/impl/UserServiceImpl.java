@@ -155,7 +155,8 @@ public class UserServiceImpl implements UserService {
                                 .name("Cash")
                                 .type(AssetType.CRYPTO) // Using CRYPTO type for cash transactions
                                 .description("Cash deposit/withdrawal transactions")
-                                .active(true)
+                                // Internal bookkeeping asset: never listed as tradeable
+                                .active(false)
                                 .build();
                         return assetRepository.save(newAsset);
                     });

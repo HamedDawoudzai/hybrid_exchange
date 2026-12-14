@@ -36,7 +36,6 @@ export function HoldingsList({ holdings, isLoading, onTrade }: HoldingsListProps
         const pnlPct = holding.profitLossPercent ?? 0;
         const costBasis = holding.quantity * holding.averageBuyPrice;
         const currentPrice = holding.currentPrice ?? holding.averageBuyPrice;
-        const priceVsAvg = currentPrice - holding.averageBuyPrice;
         const priceVsAvgPct = holding.averageBuyPrice > 0 
           ? ((currentPrice - holding.averageBuyPrice) / holding.averageBuyPrice) * 100 
           : 0;

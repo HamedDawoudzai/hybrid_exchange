@@ -2,7 +2,6 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { watchlistApi } from "@/lib/api";
-import type { WatchlistItem } from "@/types";
 
 export function useWatchlist() {
   const queryClient = useQueryClient();

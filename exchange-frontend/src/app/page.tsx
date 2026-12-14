@@ -44,7 +44,7 @@ export default function HomePage() {
           {/* Tagline */}
           <div className="flex items-center justify-center gap-4 mb-8 animate-slide-up" style={{ animationDelay: '0.1s' }}>
             <span className="w-12 md:w-20 h-px bg-gradient-to-r from-transparent to-gold-600/60"></span>
-            <span className="text-[10px] md:text-xs uppercase tracking-[0.4em] text-gold-600">Premium Trading Platform</span>
+            <span className="text-[10px] md:text-xs uppercase tracking-[0.4em] text-gold-600">Simulated Trading Platform</span>
             <span className="w-12 md:w-20 h-px bg-gradient-to-l from-transparent to-gold-600/60"></span>
           </div>
 
@@ -56,8 +56,8 @@ export default function HomePage() {
 
           {/* Description */}
           <p className="text-lg md:text-xl text-neutral-400 max-w-2xl mx-auto mb-12 leading-relaxed animate-slide-up" style={{ animationDelay: '0.3s' }}>
-            Access global stock markets and cryptocurrency trading on a unified platform 
-            designed for discerning investors seeking excellence.
+            Practice trading fictional stocks and crypto-assets on a unified, fully simulated
+            exchange. Synthetic prices, virtual currency, zero real-world risk.
           </p>
 
           {/* CTA Buttons */}
@@ -101,8 +101,8 @@ export default function HomePage() {
           {/* Feature Cards */}
           <div className="grid gap-6 md:grid-cols-3 max-w-5xl mx-auto">
             <FeatureCard
-              title="Real-Time Data"
-              description="Live market quotes from Polygon and Coinbase APIs, ensuring you always have the latest information."
+              title="Synthetic Market Data"
+              description="A built-in, deterministic market simulator streams prices for fictional stocks and crypto-assets. No real market data, no real money."
               icon={
                 <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
@@ -136,8 +136,8 @@ export default function HomePage() {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4">
             <StatItem value="$1M+" label="Demo Balance" />
-            <StatItem value="100+" label="Tradable Assets" />
-            <StatItem value="24/7" label="Crypto Trading" />
+            <StatItem value="20" label="Fictional Assets" />
+            <StatItem value="24/7" label="Simulated Market" />
             <StatItem value="Secure" label="JWT Auth" />
           </div>
         </div>

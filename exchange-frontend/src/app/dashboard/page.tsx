@@ -27,9 +27,8 @@ export default function DashboardPage() {
   const reservedCash = user?.reservedCash ?? 0;
 
   // Derive simple stats including P&L (realized+unrealized)
-  const { totalNetWorth, holdingsValue, totalPnL, totalPnLPercent, totalPortfolios } = useMemo(() => {
+  const { totalNetWorth, totalPnL, totalPnLPercent } = useMemo(() => {
     let marketValue = 0;
-    let costBasis = 0;
 
     if (portfolios?.length) {
       for (const p of portfolios) {
@@ -37,10 +36,7 @@ export default function DashboardPage() {
         for (const h of holdings) {
           const currentPrice = h.currentPrice ?? h.averageBuyPrice ?? 0;
           const holdingValue = h.currentValue ?? h.quantity * currentPrice;
-          const holdingCost = h.quantity * (h.averageBuyPrice ?? 0);
-          
           marketValue += holdingValue;
-          costBasis += holdingCost;
         }
       }
     }
@@ -57,10 +53,8 @@ export default function DashboardPage() {
 
     return { 
       totalNetWorth: netWorth,
-      holdingsValue: marketValue,
       totalPnL: pnl,
       totalPnLPercent: pnlPercent,
-      totalPortfolios: portfolios?.length ?? 0 
     };
   }, [portfolios, cashBalance, reservedCash, user]);
 

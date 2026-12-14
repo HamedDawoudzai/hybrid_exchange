@@ -362,7 +362,7 @@ export default function PortfolioDetailPage() {
                   value={symbol}
                   onChange={(e) => setSymbol(e.target.value.toUpperCase())}
                   className="w-full rounded border border-neutral-800 bg-neutral-900/50 px-4 py-3 text-white placeholder-neutral-600 focus:border-gold-600/50 focus:outline-none focus:ring-1 focus:ring-gold-600/20 transition-all duration-200"
-                  placeholder="e.g. AAPL or BTC"
+                  placeholder="e.g. ORBT or AURX"
                   disabled={isSubmitting}
                 />
                 {isFetchingPrice && (

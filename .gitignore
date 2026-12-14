@@ -29,3 +29,11 @@ node_modules/
 
 # Build artifacts
 *.tsbuildinfo
+
+# Local embedded database files (H2 profile)
+exchange-backend/data/
+*.mv.db
+*.trace.db
+
+# Build outputs
+exchange-backend/target/

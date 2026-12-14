@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useStopOrders } from "@/hooks/useStopOrders";
-import { useAuth } from "@/hooks/useAuth";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import { toast } from "sonner";
 import type { Portfolio, Holding } from "@/types";
@@ -15,7 +14,6 @@ interface StopLossFormProps {
 }
 
 export function StopLossForm({ symbol, currentPrice, portfolios, onSuccess }: StopLossFormProps) {
-  const { user } = useAuth();
   const { createStopOrder, isCreating } = useStopOrders();
 
   const [stopPrice, setStopPrice] = useState("");

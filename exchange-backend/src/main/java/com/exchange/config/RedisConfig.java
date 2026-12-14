@@ -5,7 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
@@ -22,12 +23,22 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Redis Configuration
- * Configures Redis for caching price data and sessions.
+ * Redis Configuration (optional).
+ * Active only with {@code app.cache.provider=redis} (the {@code redis} Spring profile). By default
+ * the application uses the in-memory cache defined in {@link CacheConfig} and needs no Redis server.
  */
 @Configuration
-@EnableCaching
+@ConditionalOnProperty(name = "app.cache.provider", havingValue = "redis")
 public class RedisConfig {
+
+    @Value("${app.cache.ttl.default:PT1H}")
+    private Duration ttlDefault;
+
+    @Value("${app.cache.ttl.prices:PT5S}")
+    private Duration ttlPrices;
+
+    @Value("${app.cache.ttl.assets:PT1H}")
+    private Duration ttlAssets;
 
     private GenericJackson2JsonRedisSerializer jsonSerializer() {
         ObjectMapper mapper = new ObjectMapper();
@@ -64,34 +75,29 @@ public class RedisConfig {
     public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
         RedisConnectionFactory factory = Objects.requireNonNull(connectionFactory, "connectionFactory must not be null");
 
-        final Duration ttlDefault = Objects.requireNonNull(Duration.ofHours(1));
-        // Increase price cache TTL to 5 minutes to avoid Polygon rate limits (5 calls/min)
-        final Duration ttlPrices  = Objects.requireNonNull(Duration.ofMinutes(5));
-        final Duration ttlAssets  = Objects.requireNonNull(Duration.ofHours(1));
-
         GenericJackson2JsonRedisSerializer valueSerializer = jsonSerializer();
 
         RedisCacheConfiguration defaultConfig = RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(ttlDefault)
+                .entryTtl(Objects.requireNonNull(ttlDefault))
                 .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(valueSerializer))
                 .disableCachingNullValues();
 
         RedisCacheConfiguration pricesConfig = RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(ttlPrices)
+                .entryTtl(Objects.requireNonNull(ttlPrices))
                 .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(valueSerializer))
                 .disableCachingNullValues();
 
         RedisCacheConfiguration assetsConfig = RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(ttlAssets)
+                .entryTtl(Objects.requireNonNull(ttlAssets))
                 .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(valueSerializer))
                 .disableCachingNullValues();
 
         Map<String, RedisCacheConfiguration> cacheConfigurations = new HashMap<>();
-        cacheConfigurations.put("prices", pricesConfig);
-        cacheConfigurations.put("assets", assetsConfig);
+        cacheConfigurations.put(CacheConfig.PRICES_CACHE, pricesConfig);
+        cacheConfigurations.put(CacheConfig.ASSETS_CACHE, assetsConfig);
 
         return RedisCacheManager.builder(factory)
                 .cacheDefaults(defaultConfig)

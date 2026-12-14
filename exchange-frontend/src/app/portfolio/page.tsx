@@ -26,7 +26,7 @@ export default function PortfolioPage() {
       toast.success("Portfolio created");
       setIsModalOpen(false);
       setFormData({ name: "", description: "" });
-    } catch (_err) {
+    } catch {
       toast.error("Failed to create portfolio. Please try again.");
     }
   };

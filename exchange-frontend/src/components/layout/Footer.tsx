@@ -32,12 +32,7 @@ export function Footer() {
               GitHub
             </a>
             <span className="w-1 h-1 rounded-full bg-neutral-700"></span>
-            <a 
-              href="mailto:hamed.dawoudzai@gmail.com" 
-              className="text-neutral-500 hover:text-gold-600 transition-colors duration-200"
-            >
-              Contact
-            </a>
+            <span className="text-neutral-600">Simulated platform · virtual currency only</span>
           </div>
 
           {/* Copyright */}
