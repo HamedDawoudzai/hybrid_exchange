@@ -134,7 +134,7 @@ connections were.
 
 1. **Dependency provisioning.** Offline builds need pre-populated Maven and npm caches; first-time
    installation needs registry access. Who provisions the target workspace must be confirmed.
-2. **Target toolchain unknown.** JDK 17+, Maven 3.8+, Node 18+ are required. PostgreSQL is
+2. **Target toolchain unknown.** JDK 17+, Maven 3.8+, Node 20.9+ (Next.js 16 minimum) are required. PostgreSQL is
    optional thanks to the `h2` profile, and Redis is optional.
 3. **No automated frontend tests in the repo.** The browser run above was a one-off harness.
 4. **18 lint warnings** (React Compiler readiness) remain.

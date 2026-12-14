@@ -161,7 +161,7 @@ hybrid_exchange/
 |:--|:--|:--|
 | JDK | 17 or newer (verified on 25) | backend |
 | Maven | 3.8+ (verified on 3.9.12) | backend build/test |
-| Node.js / npm | Node 18+ (verified on 22.15 / npm 10.9) | frontend |
+| Node.js / npm | Node 20.9+ (required by Next.js 16; verified on 22.15 / npm 10.9) | frontend |
 | PostgreSQL | 14+ (verified on 16.13), installed natively | default database; **optional** with the `h2` profile |
 | Redis | – | **optional**, only with the `redis` profile |
 
