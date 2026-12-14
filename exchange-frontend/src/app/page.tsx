@@ -1,4 +1,8 @@
+// Inline SVG icons below are from Heroicons v1.0.6 (MIT, (c) 2020 Refactoring UI Inc.).
+// See THIRD_PARTY_NOTICES.md at the repository root.
+
 import Link from "next/link";
+import { BrandMark } from "@/components/brand/BrandMark";
 
 export default function HomePage() {
   return (
@@ -32,12 +36,7 @@ export default function HomePage() {
           {/* Logo - Large with spin and float animation */}
           <div className="flex justify-center mb-8 logo-hover-float">
             <div className="logo-spin-settle">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/HD_investing_logo.png"
-                alt="HD Investing Corp"
-                className="w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 object-contain drop-shadow-2xl"
-              />
+              <BrandMark className="w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 drop-shadow-2xl" />
             </div>
           </div>
 
@@ -149,18 +148,13 @@ export default function HomePage() {
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-3xl mx-auto text-center">
             <div className="flex justify-center mb-6">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/HD_investing_logo.png"
-                alt="HD Investing"
-                className="w-24 h-24 object-contain opacity-80"
-              />
+              <BrandMark className="w-24 h-24 opacity-80" />
             </div>
             <h2 className="text-3xl md:text-4xl font-serif text-white mb-4">
               Start Your Journey Today
             </h2>
             <p className="text-neutral-400 mb-8">
-              Join HD Investing Corp and experience premium trading at its finest.
+              Create an account and practise on a fully simulated exchange with virtual currency.
             </p>
             <Link href="/register">
               <button className="px-12 py-4 bg-gradient-to-r from-gold-600 to-gold-500 text-black font-semibold rounded hover:shadow-gold transition-all duration-300">
@@ -176,12 +170,7 @@ export default function HomePage() {
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/HD_investing_logo.png"
-                alt="HD Investing"
-                className="w-10 h-10 object-contain"
-              />
+              <BrandMark className="w-10 h-10" />
               <div>
                 <p className="text-sm font-serif text-white">HD INVESTING</p>
                 <p className="text-[9px] uppercase tracking-[0.2em] text-gold-600">Corporation</p>
@@ -192,7 +181,7 @@ export default function HomePage() {
               <Link href="/register" className="hover:text-gold-600 transition-colors">Register</Link>
             </div>
             <p className="text-xs text-neutral-600">
-              © 2024 HD Investing Corp. All rights reserved.
+              © 2025-2026 Hamed Dawoudzai · MIT License · Simulated platform, virtual currency only
             </p>
           </div>
         </div>

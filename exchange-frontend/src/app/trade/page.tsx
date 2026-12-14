@@ -1,5 +1,8 @@
 "use client";
 
+// Inline SVG icons below are from Heroicons v1.0.6 (MIT, (c) 2020 Refactoring UI Inc.).
+// See THIRD_PARTY_NOTICES.md at the repository root.
+
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { AssetList } from "@/components/trade/AssetList";

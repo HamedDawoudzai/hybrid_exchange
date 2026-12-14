@@ -1,9 +1,13 @@
 "use client";
 
+// Inline SVG icons below are from Heroicons v1.0.6 (MIT, (c) 2020 Refactoring UI Inc.).
+// See THIRD_PARTY_NOTICES.md at the repository root.
+
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import { BrandMark } from "@/components/brand/BrandMark";
 
 export function Header() {
   const pathname = usePathname();
@@ -57,12 +61,7 @@ export function Header() {
           <div className="flex h-20 items-center justify-between">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-3 group">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/HD_investing_logo.png"
-                alt="HD Investing Corp"
-                className="w-12 h-12 object-contain logo-glow-hover"
-              />
+              <BrandMark className="w-12 h-12 logo-glow-hover" />
               <div className="hidden sm:block">
                 <p className="text-sm font-serif font-semibold text-white tracking-wide">
                   HD INVESTING
@@ -170,12 +169,7 @@ export function Header() {
             {/* Drawer Header */}
             <div className="flex items-center justify-between p-5 border-b border-neutral-800">
               <div className="flex items-center gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/HD_investing_logo.png"
-                  alt="HD Investing Corp"
-                  className="w-10 h-10 object-contain"
-                />
+                <BrandMark className="w-10 h-10" />
                 <div>
                   <span className="text-sm font-serif font-semibold text-white">HD INVESTING</span>
                   <p className="text-[9px] uppercase tracking-[0.2em] text-gold-600">Corporation</p>

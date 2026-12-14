@@ -4,11 +4,11 @@
 
 ### A fully simulated stock & crypto exchange: fictional instruments, synthetic market data, virtual currency
 
-![Java](https://img.shields.io/badge/Java-17+-ED8B00?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2-6DB33F?logo=springboot&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Java](https://img.shields.io/badge/Java-17+-ED8B00)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2-6DB33F)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1)
 
 </div>
 
@@ -149,7 +149,8 @@ hybrid_exchange/
 ├── docker-compose.yml                OPTIONAL convenience only; not required
 ├── COMPLIANCE.md                     requirement-by-requirement evidence
 ├── ROADMAP.md                        proposed execution-engine milestones
-└── LICENSE                           MIT
+├── LICENSE                           MIT
+└── THIRD_PARTY_NOTICES.md            third-party material and licences
 ```
 
 ---
@@ -306,17 +307,17 @@ architecture options and milestones. **None of it is implemented yet.**
 
 ## License
 
-The source code and documentation are released under the [MIT License](LICENSE),
+The original source code and documentation are released under the [MIT License](LICENSE),
 © 2025-2026 Hamed Dawoudzai.
 
-Excluded: the logo image (`exchange-frontend/public/HD_investing_logo.png` and its copy in
-`exchange-frontend/photos/`). Its embedded metadata shows it was generated with ChatGPT, and its
-licensing status has not been settled; see [COMPLIANCE.md](COMPLIANCE.md).
+The frontend includes 17 inline icon outlines from Heroicons v1.0.6 (MIT, © 2020 Refactoring UI
+Inc.). They remain under their own licence; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The brand mark is original SVG artwork, and no web fonts or image files are included.
 
 Third-party dependencies are not included in this repository. They are downloaded at build time
 and remain under their own licenses (mostly Apache-2.0, MIT, ISC and BSD; some, such as Hibernate
 ORM and Logback, are LGPL or EPL). Redistributing a built artifact, such as the backend jar,
-must respect those licenses.
+must respect those licenses. Details are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 

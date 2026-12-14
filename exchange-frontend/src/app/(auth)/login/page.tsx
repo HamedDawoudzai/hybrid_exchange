@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { BrandMark } from "@/components/brand/BrandMark";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -65,12 +66,7 @@ export default function LoginPage() {
         <div className="relative z-10 flex flex-col items-center justify-center w-full p-12">
           {/* Logo - Extra Large with spin and float animation */}
           <div className="mb-12">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/HD_investing_logo.png"
-              alt="HD Investing Corp"
-              className="w-[420px] h-[420px] object-contain drop-shadow-2xl animate-logo-spin-float"
-            />
+            <BrandMark className="w-[420px] h-[420px] drop-shadow-2xl animate-logo-spin-float" />
           </div>
           
           {/* Decorative lines */}
@@ -109,12 +105,7 @@ export default function LoginPage() {
           {/* Mobile Logo */}
           <div className="lg:hidden flex flex-col items-center mb-10">
             <div className="mb-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/HD_investing_logo.png"
-                alt="HD Investing Corp"
-                className="w-32 h-32 object-contain"
-              />
+              <BrandMark className="w-32 h-32" />
             </div>
             <div className="flex items-center gap-3">
               <span className="w-8 h-px bg-gradient-to-r from-transparent to-gold-600/50"></span>

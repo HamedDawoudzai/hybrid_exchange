@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { BrandMark } from "@/components/brand/BrandMark";
 
 export default function RegisterPage() {
   const { register, isRegistering, registerError, isAuthenticated } = useAuth();
@@ -68,12 +69,7 @@ export default function RegisterPage() {
         <div className="relative z-10 flex flex-col items-center justify-center w-full p-12">
           {/* Logo - Extra Large with spin and float animation */}
           <div className="mb-12">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/HD_investing_logo.png"
-              alt="HD Investing Corp"
-              className="w-[400px] h-[400px] object-contain drop-shadow-2xl animate-logo-spin-float"
-            />
+            <BrandMark className="w-[400px] h-[400px] drop-shadow-2xl animate-logo-spin-float" />
           </div>
           
           {/* Decorative lines */}
@@ -111,12 +107,7 @@ export default function RegisterPage() {
           {/* Mobile Logo */}
           <div className="lg:hidden flex flex-col items-center mb-8">
             <div className="mb-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/HD_investing_logo.png"
-                alt="HD Investing Corp"
-                className="w-28 h-28 object-contain"
-              />
+              <BrandMark className="w-28 h-28" />
             </div>
             <div className="flex items-center gap-3">
               <span className="w-8 h-px bg-gradient-to-r from-transparent to-gold-600/50"></span>

@@ -1,5 +1,8 @@
 "use client";
 
+// Inline SVG icons below are from Heroicons v1.0.6 (MIT, (c) 2020 Refactoring UI Inc.).
+// See THIRD_PARTY_NOTICES.md at the repository root.
+
 import { useState } from "react";
 import { toast } from "sonner";
 import { usePortfolios } from "@/hooks/usePortfolio";

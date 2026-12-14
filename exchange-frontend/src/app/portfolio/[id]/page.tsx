@@ -1,5 +1,8 @@
 "use client";
 
+// Inline SVG icons below are from Heroicons v1.0.6 (MIT, (c) 2020 Refactoring UI Inc.).
+// See THIRD_PARTY_NOTICES.md at the repository root.
+
 import { useMemo, useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { usePortfolio } from "@/hooks/usePortfolio";
@@ -504,10 +507,7 @@ export default function PortfolioDetailPage() {
                 >
                   {isSubmitting ? (
                     <>
-                      <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v2a6 6 0 00-6 6H4z" />
-                      </svg>
+                      <span aria-hidden="true" className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                       Processing...
                     </>
                   ) : (

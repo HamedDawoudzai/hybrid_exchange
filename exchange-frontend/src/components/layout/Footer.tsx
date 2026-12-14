@@ -1,6 +1,8 @@
+import { BrandMark } from "@/components/brand/BrandMark";
+
 /**
  * Footer Component
- * Elegant site footer matching HD Investing Corp branding.
+ * Site footer for the fictional "HD Investing" simulator brand.
  */
 export function Footer() {
   return (
@@ -9,12 +11,7 @@ export function Footer() {
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           {/* Brand */}
           <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/HD_investing_logo.png"
-              alt="HD Investing Corp"
-              className="w-10 h-10 object-contain"
-            />
+            <BrandMark className="w-10 h-10" />
             <div>
               <p className="text-sm font-serif text-white">HD INVESTING</p>
               <p className="text-[9px] uppercase tracking-[0.2em] text-gold-600">Corporation</p>
@@ -39,7 +36,7 @@ export function Footer() {
           <div className="flex items-center gap-3">
             <span className="w-8 h-px bg-gradient-to-r from-transparent to-gold-600/30"></span>
             <p className="text-[10px] uppercase tracking-[0.15em] text-neutral-600">
-              © {new Date().getFullYear()} HD Investing Corp
+              © 2025-2026 Hamed Dawoudzai · MIT License
             </p>
             <span className="w-8 h-px bg-gradient-to-l from-transparent to-gold-600/30"></span>
           </div>
