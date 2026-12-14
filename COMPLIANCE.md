@@ -3,15 +3,17 @@
 This document maps the project-preparation requirements to evidence in this repository. It
 reflects the state of the commit *"refactor: transition exchange to fully offline market
 simulation"* and the verification performed on 2026-12-14 (two passes: initial preparation, then
-lint, provisioning, browser and personal-data follow-ups).
+lint, provisioning, browser and personal-data follow-ups), updated for the commit *"docs: add MIT
+license and refine exchange engine roadmap"* after evaluator feedback.
 
 **Statuses:** `PASS` (evidence shown) · `FAIL` · `UNVERIFIED` (not tested or not testable here) ·
 `NOT APPLICABLE`.
 
 > **Technical compliance is not eligibility.** This file only records what the current code does.
-> Whether a project that previously contained AI functionality is acceptable, and whether its
-> preserved history is acceptable, is decided by the program reviewers. **Official approval has
-> not been requested or granted.**
+> The project was submitted for evaluation through Meridian. The evaluator's feedback (as relayed
+> by the owner) stated that the project is eligible and the repository is functional, and asked for
+> a permissive license and a more clearly defined core technical challenge. Both are addressed in
+> the license commit. **Final approval has not been confirmed.**
 
 ---
 
@@ -25,7 +27,8 @@ lint, provisioning, browser and personal-data follow-ups).
 | Offline build/test compatibility | Verified from a **cold start**: `provision-dependencies.sh` run once against empty Maven/npm caches (online), then `npm ci --offline`, lint, `next build` and `mvn -o package` (59/59) with the network blocked. Without that one provisioning step, nothing can be installed offline. |
 | Target desktop compatibility | **UNVERIFIED.** Tested on macOS (arm64), JDK 25, Maven 3.9.12, Node 22.15, PostgreSQL 16.13. The target workspace's toolchain is unknown. |
 | Technical compliance | See §4. |
-| Official project eligibility | **Pending reviewer decision** (see §7). |
+| Licensing | MIT (`LICENSE`) for source code and documentation; logo image excluded (see §4 and §7). |
+| Official project eligibility | Evaluator feedback: eligible, conditional on a permissive license. Final approval not yet confirmed (see §7). |
 
 ## 2. Original violations found (pre-change audit)
 
@@ -103,6 +106,9 @@ username. The owner's personal e-mail appears in the footer contact link (curren
 | English documentation | – | README, ROADMAP, COMPLIANCE | – | Review | PASS | – |
 | No security research / offensive tooling | None present | – | – | Code review | PASS | – |
 | No employer/client-owned or unlicensed code/assets | – | – | Logo PNGs, all source | **Requires owner confirmation** | UNVERIFIED | See §7 |
+| Permissive license (evaluator requirement) | No license file (all rights reserved by default) | Standard, unmodified MIT text added; © 2025-2026 Hamed Dawoudzai (years of first and latest commit) | `LICENSE`, `README.md` | Text compared word-for-word with three MIT LICENSE files in installed packages; all 59 commits authored by the owner (three identities of the same person), so no other contributors' consent is needed | PASS | Logo excluded from the grant (below) |
+| Third-party licenses | – | None vendored in the repo. Dependencies are fetched at build time: npm lockfile 492 packages (392 MIT, 35 Apache-2.0, 32 ISC, BSD, etc.; 10 optional `sharp` libvips binaries LGPL-3.0; `axe-core` MPL-2.0, dev only); backend jar bundles 81 jars (Apache-2.0 majority; Hibernate ORM LGPL-2.1; Logback EPL-1.0/LGPL; H2 MPL-2.0/EPL-1.0; Jakarta APIs EPL-2.0/EDL) | `package-lock.json`, `pom.xml` | Lockfile license fields; POM license metadata of jars in `BOOT-INF/lib` | PASS | Redistributing built artifacts must follow those licenses |
+| Logo image provenance | `HD_investing_logo.png` (two identical copies) | **Not licensed under MIT**; disclosed | `exchange-frontend/public/`, `exchange-frontend/photos/` | Embedded C2PA content credentials: `softwareAgent: GPT-4o`, `digitalSourceType: trainedAlgorithmicMedia`, `claim_generator: ChatGPT` | UNVERIFIED | AI-generated image from a login-required service; copyright status unclear. Owner to decide: keep (confirm with project contact) or replace with an owner-made asset |
 
 ## 5. Verification log (actual commands and results, 2026-12-14)
 
@@ -146,7 +152,8 @@ None of these block running the application.
 | Item | Who | Status |
 |:--|:--|:--|
 | The project is the owner's own personal project | Owner | To confirm |
-| Rights to share all code and assets, including `HD_investing_logo.png` (two copies) | Owner | To confirm |
+| Rights to share all code and assets. Code: all commits authored by the owner. Logo: generated with ChatGPT (see §4) | Owner | Code: to confirm. Logo: keep or replace |
+| MIT license for the code (added at the evaluator's request) | Owner | Added; owner confirms ownership |
 | No employer- or client-owned code | Owner | To confirm |
 | Relevant financial-simulation domain knowledge | Owner | To confirm |
 | Genuine interest in continuing the project | Owner | To confirm |
@@ -155,4 +162,4 @@ None of these block running the application.
 | Domain knowledge: the guidelines say simulations are not permitted unless the contributor has the relevant domain knowledge to guide and evaluate the work (here: trading, order execution, market microstructure) | Owner | To confirm |
 | Acceptance of the preserved history that contains AI and external-API functionality | **Reviewers** | Not yet requested |
 | Whether a previously AI-enabled project is eligible at all. The guidelines say: *"If an existing project contains any of the above, you must discontinue work on that project and begin a different, approved project in a new workspace."* The current tree no longer contains AI functionality, but the repository history does | **Reviewers** | Not yet requested — **must be answered before any session** |
-| Official project approval | **Reviewers** | **Not approved; not submitted** |
+| Official project approval | **Reviewers** | Submitted via Meridian; evaluator feedback received; **final approval not confirmed** |

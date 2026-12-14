@@ -1,210 +1,233 @@
-# Hybrid Exchange — Engineering Roadmap
+# Hybrid Exchange — Roadmap: a deterministic, crash-recoverable execution engine
 
-## Vision
+This roadmap is a proposal. Nothing described under "Proposed" or in the milestones exists yet.
+The section *Current implementation* describes only what is in the source code today.
 
-Grow Hybrid Exchange from a paper-trading app into a **technically realistic exchange simulator**.
-That means a real matching engine with an order book, transactionally correct reservation of funds
-and assets, a configurable synthetic market, event-driven processing, streaming market data,
-crash recovery, and measured performance. It stays fully local and fully simulated throughout:
-fictional instruments, synthetic prices, virtual currency, and no AI or ML components.
+## 1. The central problem
 
-The milestones below are candidates, not commitments. The project owner chooses which to pursue
-and in what order. Each one is scoped as a coherent, reviewable unit of engineering work, with
-implementation, tests and review.
+> How can an exchange process concurrent financial transactions with low latency while
+> guaranteeing that its state can be reconstructed deterministically after an unexpected process
+> failure, without losing accepted orders, duplicating trades or corrupting balances?
 
-## Current baseline (what exists today)
+Every milestone below serves that question. The other parts of the application (UI, synthetic
+market, portfolios) stay as they are, except where the engine needs them to change. They act as
+the engine's client, its source of market inputs, and its read models.
 
-| Component | State | Main files |
+## 2. Current implementation (grounded in the code)
+
+| Concern | What the code does today | Where |
 |:--|:--|:--|
-| Market data | Deterministic synthetic model (multi-octave value noise, tick-quantised, seedable), 20 fictional instruments, quotes + OHLCV candles | `market/*` |
-| Market orders | Execute immediately at the synthetic quote; BUY auto-reduces to affordable quantity | `OrderServiceImpl` |
-| Limit / stop orders | Stored as rows; a `@Scheduled` job polls every 30 s and fills in a `REQUIRES_NEW` transaction | `LimitOrderServiceImpl`, `StopOrderServiceImpl`, `scheduler/*` |
-| Consistency | Pessimistic `FOR UPDATE` locks on user, holding and pending order rows; lock order User → Holding | `AccountLockService`, repositories |
-| Cash reservation | Limit BUY subtracts reserved cash from the balance; no reservation for SELL quantity | `LimitOrderServiceImpl` |
-| Accounting | Average cost basis per holding; unrealised P&L; no realised P&L ledger | `PortfolioServiceImpl`, `HoldingResponse` |
-| Portfolio history chart | Interpolated in the browser between cost basis and current value (not real history) | `PortfolioChart.tsx` |
-| Delivery | REST polling (10–30 s) from the frontend | `hooks/*` |
-| Persistence | PostgreSQL (or H2), schema via Hibernate `ddl-auto: update`, no migrations, no event log | `application*.yml` |
-| Tests | 59 backend tests (unit + MockMvc integration + one concurrency test); no frontend tests | `src/test/**` |
+| Market orders | `placeOrder` runs in one `@Transactional` method: locks the user row (`SELECT … FOR UPDATE`), reads the current synthetic quote, updates cash and the holding, and inserts a `COMPLETED` `Order` row. There is no counterparty; the trade is against the quote. A BUY larger than the available cash is silently reduced to the affordable quantity. | `OrderServiceImpl` |
+| Limit / stop orders | Stored as `PENDING` rows. `LimitOrderScheduler` and `StopOrderScheduler` (`@Scheduled(fixedRate = 30000)`, on Spring's default single scheduler thread) load all pending rows, compare each to the current quote, and fill eligible orders one by one. | `LimitOrderServiceImpl`, `StopOrderServiceImpl`, `scheduler/*` |
+| Fill atomicity | Each fill is a separate `REQUIRES_NEW` transaction: lock the order row, re-check `status == PENDING`, lock the user, then the holding, update cash and quantity, insert an `Order` row, and mark the order `FILLED`. | `fillLimitOrder`, `triggerStopOrder` |
+| Reservations | A limit BUY subtracts `targetPrice × quantity` from `cashBalance` and stores it as `reservedAmount`. **SELL quantity is never reserved**; a limit SELL and a stop SELL can both claim the same shares, and the second is cancelled at fill time. | `LimitOrderServiceImpl`, `StopOrderServiceImpl` |
+| Ordering | No sequence numbers. Order of execution is the order in which database transactions acquire row locks; `createdAt` timestamps are the only ordering metadata. | entities |
+| Idempotency | None. No client order id, request id or `@Version` field exists, so a retried `POST /api/orders` executes twice. | `OrderRequest`, entities |
+| Trade records | `Order` rows record type, quantity, price and amount, but not which limit or stop order caused them. | `entity/Order.java` |
+| Cash ledger | Deposits and withdrawals update `User.cashBalance` and insert a `DEPOSIT`/`WITHDRAW` `Order` row inside a `try/catch` that logs and continues on failure. | `UserServiceImpl.createCashTransaction` |
+| Market inputs | `SyntheticPriceModel` is a pure function of (seed, symbol, time). Time comes from an injectable `Clock`, so tests can pin the market; in production it is the wall clock. | `market/*` |
+| Source of truth | PostgreSQL (or H2) through JPA. There is no in-memory engine state, no journal and no snapshot. | `repository/*` |
+| Tests | 59 backend tests, including one concurrency test (8 parallel market BUYs on one account, checking cash conservation and holdings). No tests for limit/stop races, duplicates or crashes. | `src/test/**` |
 
-## Dependency graph
+### What this means for the central problem
+
+- **Crash safety today comes from the database, not from design.** A process kill during a fill
+  rolls back the open transaction. Balances stay consistent, but the order is evaluated again later
+  against a different price, so the outcome is not reproducible.
+- **Execution is not deterministic.** Which limit orders fill, and at what price, depends on when the
+  30-second poll happens to run, on wall-clock time, and on lock acquisition order. A price that
+  crosses a limit and comes back between polls is never seen.
+- **There is no history to replay.** The database stores current state plus trade rows; the inputs
+  that produced them (commands, prices, timestamps) are not recorded.
+- **Duplicates are possible** wherever a client retries, because nothing identifies a request.
+- **There is no matching.** Users never trade with each other, so price-time priority, partial
+  fills and cancel/fill races do not exist yet.
+
+## 3. Failure scenarios the engine must handle
+
+These scenarios define "correct". Each should eventually become an automated test.
+
+1. **Kill -9 during settlement.** A buy and a sell are matched; the process dies part-way through
+   applying the trade. On restart the engine must determine whether the orders were accepted,
+   whether matching happened, whether the trade was durably recorded, which cash and asset
+   reservations were applied, whether settlement completed, and whether any consumer already
+   processed the trade event. It must then reach a valid state without applying any financial
+   effect twice.
+2. **Duplicate submission.** The client sends an order, the server accepts it, and the response is
+   lost; the client retries with the same request id. Exactly one order must exist. A retry with
+   the same id and *different* parameters must be rejected.
+3. **Concurrent orders on one account.** Many orders race for the same cash or shares. The sum of
+   reservations must never exceed what the account holds, and no reservation may be lost.
+4. **Partial fill vs. cancel.** A resting order is partially filled while a cancel for it is in
+   flight. The filled quantity must settle, the remainder must be cancelled, and the remaining
+   reservation must be released exactly once, whichever arrives first.
+5. **Replay divergence.** Replaying the journal from a snapshot produces a different book or
+   balance than the live run. Typical causes: reading wall-clock time or the live price inside the
+   engine, unordered collection iteration, inconsistent `BigDecimal` rounding, or identifiers
+   generated non-deterministically. Replay must detect divergence (e.g. via per-sequence state
+   hashes), not only avoid it.
+6. **Crash during snapshot.** A partially written snapshot must never be loaded; recovery must fall
+   back to the previous snapshot plus a longer journal replay.
+7. **Torn or corrupted journal tail.** The last record is partially written. Recovery must detect it
+   (length plus checksum) and truncate, without losing earlier acknowledged commands.
+
+## 4. Architecture options (decisions to make during the sessions)
+
+| | A. Database remains authoritative | B. Journal is authoritative | C. Journal inside PostgreSQL |
+|:--|:--|:--|:--|
+| Idea | Keep JPA rows as truth. An in-memory book is a cache rebuilt from `PENDING` orders on start; each command is one DB transaction. | A single-threaded engine applies sequenced commands from an append-only journal; the database becomes a projection rebuilt from events. | Commands are appended to a sequenced table in the same transaction that assigns their sequence number; the engine applies them in order and records an "applied up to N" watermark atomically with each settlement. |
+| Strengths | Reuses existing ACID guarantees and locking; smallest change. | Deterministic replay by construction; full audit history; latency is not bound by row-level locking. | Reuses PostgreSQL durability and backups; exactly-once effects through the watermark. |
+| Weaknesses | Throughput bound by commit latency; the book can diverge from the DB if a commit fails after the in-memory mutation; history is still not replayable. | Must build durable append (fsync policy, checksums, torn writes); projections are eventually consistent; command schema must be versioned. | Database is still on the hot path; ordering depends on a DB sequence; still needs snapshots. |
+| Fits scenarios | 1 (via rollback), 3 | 1–7 | 1–5, partly 6–7 |
+
+Open questions to settle with measurements, not up front:
+
+- Are journal entries **commands** (inputs) or **events** (outputs), or both?
+- Where do sequence numbers come from, and how does a sequence number relate to the HTTP request?
+- `fsync` per command or group commit? What latency and loss window is acceptable?
+- **Time and prices are inputs.** Because synthetic quotes depend on the clock, every command that
+  uses a price must carry the timestamp or price it used, so replay never reads the live clock.
+- How do synthetic liquidity orders enter: journaled like user orders, or re-derived from the seed?
+- Snapshot format, frequency, and how to version it.
+- Rounding policy: a single documented `BigDecimal` scale and rounding mode for every financial
+  calculation in the engine.
+
+## 5. Milestones
+
+Estimates are honest ranges for one engineer including tests and review; depth discovered during
+the work will move them. Every milestone splits into tasks of at least three hours that can each be
+tested on their own. Total: roughly **86–196 hours**.
 
 ```
-M3 Consistency & reservations ──► M2 Matching engine ──► M5 Event-driven core ──► M7 Streaming market data
-          │                                │                     │
-          ▼                                ▼                     ▼
-M4 Risk & accounting               M6 Backtesting & replay ◄── M8 Crash recovery & durability
-          ▲                                ▲
-          └──────── M1 Market simulation ──┘
-                                                      M9 Performance engineering (after M2/M5)
+M1 Invariants & sim harness ─► M2 Order book & matching ─► M3 Sequenced single-writer execution
+                                                                     │
+                       M4 Reservations & settlement ◄────────────────┤
+                                     │                               ▼
+                                     └──────────► M5 Durable journal ─► M6 Idempotency
+                                                         │
+                                                         ▼
+                                    M7 Snapshots & deterministic replay ─► M8 Crash recovery & fault injection
+                                                                                  │
+                          M9 Concurrent workload validation ◄─────────────────────┘
+                          M10 Market data projections & streaming (after M3/M5)
+                          M11 Benchmarking & optimisation (last)
 ```
 
-M1 and M3 have no prerequisites and are good starting points. M2 benefits from M3's reservation
-model. M5 makes M7 and M8 much simpler. M9 needs something worth measuring (M2 and M5).
+### M1 — Execution invariants and deterministic simulation harness (8–16 h)
+- **Limitation:** Correctness is only checked by example-based tests; there is no definition of a
+  valid exchange state and no way to run a reproducible multi-user session.
+- **Components:** `src/test/**`, `market/SyntheticPriceModel`, `Clock` wiring, entities.
+- **Problem:** Define invariants (e.g. cash + reserved cash + value of trades conserves money;
+  reserved ≤ total; no negative holdings; every fill is backed by a reservation). Build a seeded
+  harness that generates order flow and checks invariants after every step.
+- **Trade-offs:** Check invariants inside the engine (cost on the hot path) or only in tests and
+  recovery.
+- **Acceptance:** The harness reproduces the same run for the same seed and reports the first
+  invariant violation with the sequence that caused it. It runs against the current implementation
+  and exposes the known SELL over-commitment.
+- **Testing:** Property-based tests; seeded randomized scenarios; minimised failing cases.
 
----
+### M2 — In-memory order book and matching (12–24 h)
+- **Limitation:** No order book; orders fill against a quote; no partial fills; no interaction
+  between users.
+- **Components:** new `matching/` package; `LimitOrder`/`StopOrder` entities; `OrderServiceImpl`.
+- **Problem:** Per-instrument central limit order book with price levels and FIFO queues;
+  price-time priority; partial fills; cancel; deterministic trade generation. Synthetic liquidity
+  quotes around the model price so a counterparty always exists.
+- **Trade-offs:** `TreeMap` of levels vs. arrays/heaps; object allocation per order; how
+  synthetic liquidity interacts with user orders.
+- **Guarantees:** For a given ordered command list, identical trades and identical book.
+- **Acceptance:** Table-driven matching cases; quantity conservation; existing API endpoints keep
+  their contracts.
+- **Testing:** Unit tables, property tests (no crossed book after matching), golden sequences.
 
-## M1 — Advanced synthetic market simulation
+### M3 — Deterministic command sequencing and execution (8–16 h)
+- **Limitation:** Ordering is implicit in lock acquisition; the 30 s schedulers make fills depend on
+  wall-clock timing.
+- **Components:** order services, `scheduler/*`, controllers.
+- **Problem:** Convert requests into commands with a total order (sequence numbers) and apply them
+  through a single writer per book (or a global writer). Replace polling with price-tick commands so
+  stops and limits react to every tick, in order.
+- **Trade-offs:** One global sequence vs. one per instrument; synchronous request/response over an
+  asynchronous engine; back-pressure when the queue fills.
+- **Acceptance:** The same command list always produces the same trades, independent of thread
+  scheduling; stop orders trigger on the first eligible tick.
+- **Testing:** Concurrency tests that shuffle arrival timing but fix the sequence; determinism
+  checks across repeated runs.
 
-- **Existing:** `SyntheticPriceModel` produces independent, stationary price paths per instrument.
-  Volatility is fixed per instrument, and there are no regimes, events or correlations.
-- **Limitation:** Markets look plausible in isolation but never trend together, never crash, and
-  cannot be sped up or scripted, which limits testing of stops, limits and risk.
-- **Proposed:** A factor model (market and sector factors plus idiosyncratic noise) with
-  configurable correlation; regime switching (calm/volatile/trending) driven by a seeded Markov
-  chain; scheduled or random market events (gaps, halts); configurable simulation speed via the
-  injected `Clock`; scenario files that pin seed, regime schedule and events.
-- **Components:** `market/` (new `MarketFactorModel`, `RegimeSchedule`, `ScenarioLoader`), `MarketSimulationProperties`, `Clock` wiring.
-- **Challenges:** Keeping random access, so that history is still a pure function of time while
-  regimes are path-dependent (e.g. precomputing regime boundaries per window). Calibrating
-  amplitudes so correlations and volatility match configuration. Keeping quotes and candles
-  consistent.
-- **Acceptance criteria:** Empirical pairwise correlation over N days is within tolerance of the
-  configured matrix. Regime volatility ratios hold within tolerance. The same scenario and seed
-  reproduces identical candles. Accelerated time runs limit/stop triggering correctly.
-- **Testing:** Statistical property tests with fixed seeds, golden-file candle snapshots,
-  clock-acceleration integration tests.
-- **Why substantial:** Numerical modelling plus determinism constraints plus statistical
-  verification.
+### M4 — Atomic reservations and settlement (8–18 h)
+- **Limitation:** Only limit BUY cash is reserved; SELL quantity is not; trade rows do not reference
+  their originating order.
+- **Components:** `User`, `Holding`, order entities, `AccountLockService`, settlement code.
+- **Problem:** Explicit available/reserved balances for cash and every holding; reserve on accept,
+  consume on fill, release on cancel or expiry; settle each trade atomically and link it to both
+  orders.
+- **Guarantees:** available + reserved = total at every sequence number; no double release.
+- **Acceptance:** M1 invariants hold for randomized partial-fill/cancel sequences (scenario 4).
+- **Testing:** Invariant harness; race tests for cancel vs. fill.
 
-## M2 — Order matching engine
+### M5 — Durable command / event journal (8–20 h)
+- **Limitation:** Inputs are not recorded; nothing can be replayed.
+- **Components:** new `journal/` package; engine entry point; configuration.
+- **Problem:** Append-only, length-prefixed, checksummed records with explicit durability points;
+  choose option B or C from section 4 based on measurements.
+- **Trade-offs:** fsync policy vs. latency; file vs. PostgreSQL table; command vs. event records.
+- **Acceptance:** An acknowledged command survives a kill -9; a torn tail is detected and truncated
+  (scenario 7).
+- **Testing:** Fault-injecting writer (truncate, corrupt, crash at every write boundary).
 
-- **Existing:** No order book. Orders fill against the synthetic quote, entirely and instantly
-  (market) or when polled (limit/stop).
-- **Limitation:** No price-time priority, no partial fills, no interaction between users' orders, no
-  spread or liquidity.
-- **Proposed:** A per-instrument central limit order book (price levels with FIFO queues).
-  Price-time priority matching, partial fills, cancel/amend, an order lifecycle state machine
-  (`NEW → PARTIALLY_FILLED → FILLED / CANCELLED / REJECTED`), and trade records. Synthetic
-  liquidity providers quote around the model price, so user orders always have a counterparty.
-- **Components:** New `matching/` package (`OrderBook`, `MatchingEngine`, `Trade`), a unified
-  order entity or a migration of the limit/stop tables, `OrderServiceImpl`, new trades API,
-  frontend order book view.
-- **Challenges:** Efficient bid/ask structures (e.g. `TreeMap` of levels plus intrusive queues),
-  a single-writer model per book, keeping DB state and the in-memory book consistent, and
-  migrating existing order types without breaking the API.
-- **Acceptance criteria:** Deterministic matching for a given input sequence; price-time priority
-  respected; partial fills update reservations and holdings exactly; cancels release the remaining
-  reservation; existing endpoints keep working.
-- **Testing:** Table-driven matching tests, property-based tests (conservation of quantity and
-  cash), replayed order sequences with expected trades, API regression tests.
-- **Why substantial:** Core exchange data structures and lifecycle semantics with strict
-  correctness requirements.
+### M6 — Idempotent processing and transactional consistency (6–14 h)
+- **Limitation:** No request identity; retries duplicate orders.
+- **Components:** request DTOs, controllers, journal, projection writers.
+- **Problem:** Client request ids recorded in the journal; dedupe on accept; idempotent projection
+  consumers using the applied-sequence watermark; schema migrations replacing `ddl-auto: update`.
+- **Acceptance:** Scenario 2 passes, including a retry with conflicting parameters; projections
+  reach the same state after redelivery.
+- **Testing:** Retry storms; replay of already-applied sequences.
 
-## M3 — Transaction consistency and concurrency
+### M7 — Snapshots and deterministic replay (8–18 h)
+- **Limitation:** Recovery would have to replay from the beginning; divergence would go unnoticed.
+- **Components:** engine state, journal, new `snapshot/` package.
+- **Problem:** Consistent snapshots of books, balances and reservations at a sequence number;
+  replay from snapshot plus journal; per-sequence state hashes to detect divergence (scenario 5).
+- **Trade-offs:** Snapshot frequency vs. recovery time; stop-the-world vs. copy-on-write.
+- **Acceptance:** Live state hash equals replayed state hash at every checkpoint; a deliberately
+  introduced non-determinism is detected.
+- **Testing:** Replay of long seeded sessions; mutation tests that inject non-determinism.
 
-- **Existing:** Pessimistic locks on cash and holdings. Limit BUY reserves cash by reducing the
-  balance. The concurrency test covers parallel market buys only.
-- **Limitation:** SELL-side quantity is not reserved, so several pending limit/stop SELLs can
-  over-commit one holding (they are cancelled at fill time instead). Clients have no idempotency
-  keys. Fill paths are guarded only by status checks. Lock timeouts and retries are not tuned.
-- **Proposed:** Explicit `available` vs `reserved` balances for cash and every holding, maintained
-  atomically. Idempotency keys on order placement. Optimistic versioning on orders. Bounded retry
-  on lock contention. Versioned schema migrations (e.g. Flyway) replacing `ddl-auto: update`.
-- **Components:** `User`, `Holding`, order entities, `AccountLockService`, services, `GlobalExceptionHandler`, new migration scripts.
-- **Challenges:** Defining invariants (available + reserved = total) and enforcing them under
-  concurrency. Migrating existing data. Testing races deterministically.
-- **Acceptance criteria:** Invariants hold after randomized concurrent workloads. Duplicate
-  submissions with the same key execute once. Over-committing SELL orders is rejected at placement.
-  Migrations run cleanly on PostgreSQL and H2.
-- **Testing:** Multi-threaded stress tests with latches and invariant checks; repeated-key tests;
-  migration tests on an empty and a populated database.
-- **Why substantial:** Correctness under concurrency is hard to get right and requires careful
-  test design.
+### M8 — Crash recovery and fault-injection testing (10–24 h)
+- **Limitation:** No recovery procedure; no failure testing.
+- **Components:** startup path, journal, snapshots, projections.
+- **Problem:** On start, load the newest valid snapshot, replay the journal, reconcile projections,
+  then resume accepting commands. Automate kill -9 at chosen points (scenarios 1, 6, 7).
+- **Acceptance:** For crashes injected at every settlement step, recovered state satisfies all
+  invariants and matches an uninterrupted run with the same inputs.
+- **Testing:** Process-level fault injection (child JVM killed at hook points); repeated runs.
 
-## M4 — Portfolio risk and accounting engine
+### M9 — Concurrent workload validation (6–14 h)
+- **Limitation:** One concurrency test covering market BUYs only.
+- **Problem:** Seeded multi-user workloads (many accounts, mixed order types, cancels, retries)
+  exercising the full path through HTTP, with invariant checks and recovery in the loop.
+- **Acceptance:** Zero invariant violations across N seeds; failures reproduce from the seed.
 
-- **Existing:** Average-cost holdings and unrealised P&L. The portfolio chart is synthetic
-  client-side interpolation.
-- **Limitation:** No realised P&L, no position ledger, no historical portfolio valuation, no risk
-  metrics.
-- **Proposed:** A position ledger and realised P&L (average cost and FIFO lots). Portfolio value
-  history reconstructed from transactions and synthetic candles, replacing the interpolated chart.
-  Exposure by asset class, concentration, max drawdown, and simulated stress scenarios (apply M1
-  shocks). A reconciliation job that recomputes balances from the ledger and flags drift.
-- **Components:** New `accounting/` package, `PortfolioServiceImpl`, new endpoints, `PortfolioChart.tsx`.
-- **Challenges:** Lot accounting with partial fills (after M2), efficient historical valuation, and
-  exact `BigDecimal` rounding policies.
-- **Acceptance criteria:** Realised + unrealised P&L reconciles to net cash flow. Drawdown matches
-  a reference computation. The chart reflects actual transactions. Reconciliation reports zero
-  drift on consistent data.
-- **Testing:** Golden accounting scenarios, property tests on the ledger, reconciliation tests with
-  injected corruption.
-- **Why substantial:** Financial accounting semantics plus time-series reconstruction.
+### M10 — Market data projections and streaming (6–16 h)
+- **Limitation:** The frontend polls REST endpoints every 10–30 s; there is no order book view.
+- **Problem:** Read models built from engine events (top of book, depth, trades, portfolio
+  updates), streamed over a local WebSocket with sequence numbers and gap recovery.
+- **Acceptance:** A client that reconnects recovers without gaps; the UI shows book depth.
 
-## M5 — Event-driven exchange architecture
+### M11 — Benchmarking and optimisation (6–16 h)
+- **Limitation:** No measurements exist.
+- **Problem:** Reproducible benchmarks (JMH for matching; HTTP load for end-to-end) on seeded
+  workloads; latency percentiles with and without journaling; targeted optimisation.
+- **Acceptance:** Documented baselines and improvements; a regression threshold in a dedicated
+  test profile.
 
-- **Existing:** Synchronous service calls; schedulers poll the database.
-- **Limitation:** No record of what happened and in what order; tight coupling between execution,
-  portfolio updates and notifications.
-- **Proposed:** Domain events (`OrderAccepted`, `OrderFilled`, `TradeExecuted`, `CashMoved`,
-  `PortfolioUpdated`), published through a transactional outbox table and dispatched in-process
-  with ordered, at-least-once delivery and idempotent consumers. The polling schedulers are
-  replaced by tick-driven evaluation.
-- **Components:** New `events/` package, outbox table and relay, services emitting events,
-  consumers for portfolio and notification updates.
-- **Challenges:** Ordering per aggregate, exactly-once effects via idempotency, failure handling
-  and retries, and keeping it local (no external broker).
-- **Acceptance criteria:** Every state change has a persisted event. Consumers are idempotent under
-  redelivery. Event order per order/account is preserved. Stop/limit triggers react within one
-  tick.
-- **Testing:** Outbox relay tests with failure injection, redelivery tests, ordering tests.
-- **Why substantial:** Architectural refactor with reliability guarantees.
+## 6. Out of scope for this roadmap
 
-## M6 — Historical backtesting and market replay
+UI redesign, new asset classes, additional portfolio analytics, and AI/ML features of any kind.
 
-- **Existing:** The synthetic history can be queried, but nothing replays it through the order
-  path.
-- **Proposed:** A backtesting engine that replays synthetic history (M1 scenarios) through the
-  same execution logic, with **rule-based strategies only** (moving-average crossover, breakout,
-  rebalancing). Includes transaction costs, slippage models, and metrics (return, volatility,
-  Sharpe, max drawdown, turnover). Runs are reproducible from scenario and strategy configuration.
-- **Components:** New `backtest/` package, a strategy SPI, a results API, a frontend results page.
-- **Challenges:** Sharing execution code with live simulation without look-ahead bias,
-  performance over long windows, and deterministic results.
-- **Acceptance criteria:** The same inputs give identical results. No look-ahead (verified by
-  tests). Metrics match reference calculations.
-- **Testing:** Golden backtests, look-ahead detection tests, metric unit tests.
+## 7. Cross-cutting housekeeping
 
-## M7 — Real-time market data infrastructure
-
-- **Existing:** REST polling every 10–30 s.
-- **Proposed:** A local WebSocket/STOMP (or SSE) feed for ticks, order book deltas, trades and
-  portfolio updates. Sequence numbers with gap detection and snapshot-plus-delta recovery.
-  Per-client backpressure and conflation. A frontend subscription layer that updates the TanStack
-  Query cache.
-- **Challenges:** Consistency between snapshots and deltas, reconnection, and slow consumers.
-- **Acceptance criteria:** Clients recover from disconnects without gaps. Slow clients do not
-  delay others. UI updates within one tick.
-- **Testing:** WebSocket integration tests, simulated packet loss and gaps, load tests with many
-  subscribers.
-
-## M8 — Crash recovery and durability
-
-- **Existing:** State lives in database rows; in-memory state (cache, blacklist) is lost on restart.
-- **Proposed:** Journal and snapshot of matching engine state (after M2/M5), deterministic replay
-  on startup, recovery of in-flight fills, and a consistency reconciliation report. Failure
-  injection tests kill the process mid-execution.
-- **Acceptance criteria:** After a crash at any injected point, the system restarts to a state
-  consistent with committed events, with no lost or duplicated fills.
-- **Testing:** Fault injection harness, replay determinism tests.
-
-## M9 — Backend performance engineering
-
-- **Existing:** No benchmarks. Portfolio valuation calls the price service per holding. Indexes are
-  whatever Hibernate generates.
-- **Proposed:** A synthetic workload generator (many fictional users and orders). Throughput and
-  latency measurement (JMH for engine code, HTTP load for APIs). Query and index optimisation
-  (verified with `EXPLAIN ANALYZE` on PostgreSQL). Cache and thread pool tuning. Performance
-  regression thresholds in the test suite.
-- **Acceptance criteria:** Documented baseline and improved numbers. Regressions beyond a set
-  threshold fail a dedicated test profile.
-- **Testing:** Repeatable benchmark profiles with fixed seeds.
-
----
-
-## Cross-cutting housekeeping (small, can accompany any milestone)
-
-- Resolve the 18 React Compiler lint warnings (state resets in effects, impure render calls) and
-  add frontend component/end-to-end tests.
+- Resolve the 18 React Compiler lint warnings and add frontend tests.
 - Replace remaining `RuntimeException` paths with typed errors as code is touched.

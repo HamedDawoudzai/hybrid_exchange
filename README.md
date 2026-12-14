@@ -148,7 +148,8 @@ hybrid_exchange/
 ├── scripts/                          Docker-free setup / start / provisioning scripts
 ├── docker-compose.yml                OPTIONAL convenience only; not required
 ├── COMPLIANCE.md                     requirement-by-requirement evidence
-└── ROADMAP.md                        planned engineering milestones
+├── ROADMAP.md                        proposed execution-engine milestones
+└── LICENSE                           MIT
 ```
 
 ---
@@ -266,7 +267,11 @@ Integration tests boot the whole application on in-memory H2 with the market clo
 
 - **Execution model.** Orders execute against the synthetic quote. There is no order book,
   matching engine, partial fill, spread, fee or slippage. Limit and stop orders are polled every
-  30 s rather than evaluated on every tick.
+  30 s rather than evaluated on every tick, so which orders fill depends on poll timing.
+- **Correctness guarantees.** Each market order and each limit/stop fill is one database
+  transaction with row locks, so a crash rolls back cleanly. There are, however, no idempotency
+  keys (a retried request executes twice), no reservation of SELL quantity, no command sequence
+  numbers and no record of execution inputs, so execution cannot be replayed.
 - **Correlation.** Instruments move independently (no sector or market factor, no regimes or
   events).
 - **Schema management.** Hibernate `ddl-auto: update`; there are no versioned migrations.
@@ -284,12 +289,34 @@ Integration tests boot the whole application on in-memory H2 with the market clo
 - **Docker.** `docker-compose.yml` / `Dockerfile` remain as optional conveniences and were not
   re-verified after this change.
 
-## Future direction
+## Project direction (proposed, not implemented)
 
-The goal is a technically realistic exchange simulator: a real matching engine and order book,
-transactional fund and asset reservation, a richer market simulation, event-driven processing,
-streaming market data, durability and replay, and performance engineering. See
-[ROADMAP.md](ROADMAP.md). None of those milestones are implemented yet.
+The application above is the foundation. The next stage of the project is one system: a
+**deterministic, crash-recoverable execution engine**. The question it has to answer is how to
+process concurrent orders with low latency while guaranteeing that the exchange state can be
+rebuilt exactly after a process failure, without losing accepted orders, duplicating trades or
+corrupting balances.
+
+Planned capabilities include in-memory order books with price-time priority, sequenced commands,
+atomic cash and asset reservations, idempotent submission, a durable journal, snapshots,
+deterministic replay, crash recovery with fault injection, and invariant-checked workload tests.
+The key architectural choice (database vs. journal as the source of truth) is still open.
+[ROADMAP.md](ROADMAP.md) describes the current limitations in the code, failure scenarios,
+architecture options and milestones. **None of it is implemented yet.**
+
+## License
+
+The source code and documentation are released under the [MIT License](LICENSE),
+© 2025-2026 Hamed Dawoudzai.
+
+Excluded: the logo image (`exchange-frontend/public/HD_investing_logo.png` and its copy in
+`exchange-frontend/photos/`). Its embedded metadata shows it was generated with ChatGPT, and its
+licensing status has not been settled; see [COMPLIANCE.md](COMPLIANCE.md).
+
+Third-party dependencies are not included in this repository. They are downloaded at build time
+and remain under their own licenses (mostly Apache-2.0, MIT, ISC and BSD; some, such as Hibernate
+ORM and Logback, are LGPL or EPL). Redistributing a built artifact, such as the backend jar,
+must respect those licenses.
 
 ---
 
