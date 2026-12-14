@@ -1,8 +1,5 @@
 "use client";
 
-// Inline SVG icons below are from Heroicons v1.0.6 (MIT, (c) 2020 Refactoring UI Inc.).
-// See THIRD_PARTY_NOTICES.md at the repository root.
-
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { AssetList } from "@/components/trade/AssetList";
@@ -81,7 +78,7 @@ export default function TradePage() {
               <div className="flex items-center gap-3">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-gold-600/10 text-gold-600">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><polyline points="3,17 9,11 13,14 20,7" /><polyline points="14.5,7 20,7 20,12.5" /></g>
                   </svg>
                 </span>
                 <span className="font-serif">Assets</span>

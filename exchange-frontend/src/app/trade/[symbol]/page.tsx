@@ -1,8 +1,5 @@
 "use client";
 
-// Inline SVG icons below are from Heroicons v1.0.6 (MIT, (c) 2020 Refactoring UI Inc.).
-// See THIRD_PARTY_NOTICES.md at the repository root.
-
 import { useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -152,7 +149,7 @@ export default function TradeSymbolPage() {
               <CardTitle className="flex items-center gap-3">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-gold-600/10 text-gold-600">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                    <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><rect x="4" y="4" width="16" height="12" rx="1" /><polyline points="7,13 10,10 13,12 17,8" /><line x1="12" y1="16" x2="9" y2="20" /><line x1="12" y1="16" x2="15" y2="20" /></g>
                   </svg>
                 </span>
                 <span className="font-serif">Price Chart</span>
@@ -169,7 +166,7 @@ export default function TradeSymbolPage() {
               <CardTitle className="flex items-center gap-3">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-gold-600/10 text-gold-600">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><rect x="5.5" y="5" width="13" height="15.5" rx="1.5" /><rect x="9" y="3.5" width="6" height="3" rx="1" /></g>
                   </svg>
                 </span>
                 <span className="font-serif">Place Order</span>

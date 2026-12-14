@@ -310,9 +310,8 @@ architecture options and milestones. **None of it is implemented yet.**
 The original source code and documentation are released under the [MIT License](LICENSE),
 © 2025-2026 Hamed Dawoudzai.
 
-The frontend includes 17 inline icon outlines from Heroicons v1.0.6 (MIT, © 2020 Refactoring UI
-Inc.). They remain under their own licence; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-The brand mark is original SVG artwork, and no web fonts or image files are included.
+The repository contains no third-party code, icons, images or fonts: icons and the brand mark
+are original SVG drawings.
 
 Third-party dependencies are not included in this repository. They are downloaded at build time
 and remain under their own licenses (mostly Apache-2.0, MIT, ISC and BSD; some, such as Hibernate

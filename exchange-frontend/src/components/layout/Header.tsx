@@ -1,8 +1,5 @@
 "use client";
 
-// Inline SVG icons below are from Heroicons v1.0.6 (MIT, (c) 2020 Refactoring UI Inc.).
-// See THIRD_PARTY_NOTICES.md at the repository root.
-
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -139,11 +136,11 @@ export function Header() {
               >
                 {open ? (
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
+                    <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><line x1="6.5" y1="6.5" x2="17.5" y2="17.5" /><line x1="17.5" y1="6.5" x2="6.5" y2="17.5" /></g>
                   </svg>
                 ) : (
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
+                    <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><line x1="4.5" y1="7" x2="19.5" y2="7" /><line x1="4.5" y1="12" x2="19.5" y2="12" /><line x1="4.5" y1="17" x2="19.5" y2="17" /></g>
                   </svg>
                 )}
               </button>
@@ -181,7 +178,7 @@ export function Header() {
                 aria-label="Close menu"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
+                  <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><line x1="6.5" y1="6.5" x2="17.5" y2="17.5" /><line x1="17.5" y1="6.5" x2="6.5" y2="17.5" /></g>
                 </svg>
               </button>
             </div>

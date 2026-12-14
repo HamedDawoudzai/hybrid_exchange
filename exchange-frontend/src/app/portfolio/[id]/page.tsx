@@ -1,8 +1,5 @@
 "use client";
 
-// Inline SVG icons below are from Heroicons v1.0.6 (MIT, (c) 2020 Refactoring UI Inc.).
-// See THIRD_PARTY_NOTICES.md at the repository root.
-
 import { useMemo, useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { usePortfolio } from "@/hooks/usePortfolio";
@@ -252,7 +249,7 @@ export default function PortfolioDetailPage() {
             value={formatCurrency(totalValue)}
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><circle cx="12" cy="12" r="8.5" /><line x1="12" y1="6.5" x2="12" y2="17.5" /><polyline points="14.6,9.2 13.4,8.4 10.6,8.4 9.4,9.4 9.4,10.8 10.6,11.7 13.4,12.3 14.6,13.2 14.6,14.6 13.4,15.6 10.6,15.6 9.4,14.8" /></g>
               </svg>
             }
           />
@@ -261,7 +258,7 @@ export default function PortfolioDetailPage() {
             value={formatCurrency(invested)}
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><rect x="5.5" y="3.5" width="13" height="17" rx="1.5" /><rect x="8" y="6" width="8" height="3.5" rx="0.5" /><circle cx="9" cy="13" r="0.5" /><circle cx="12" cy="13" r="0.5" /><circle cx="15" cy="13" r="0.5" /><circle cx="9" cy="16.5" r="0.5" /><circle cx="12" cy="16.5" r="0.5" /><circle cx="15" cy="16.5" r="0.5" /></g>
               </svg>
             }
           />
@@ -271,7 +268,7 @@ export default function PortfolioDetailPage() {
             valueColor={profitLoss >= 0 ? "text-success-500" : "text-danger-500"}
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><polyline points="3,17 9,11 13,14 20,7" /><polyline points="14.5,7 20,7 20,12.5" /></g>
               </svg>
             }
           />
@@ -283,7 +280,7 @@ export default function PortfolioDetailPage() {
             <CardTitle className="flex items-center gap-3">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-gold-600/10 text-gold-600">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                  <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><rect x="4" y="4" width="16" height="12" rx="1" /><polyline points="7,13 10,10 13,12 17,8" /><line x1="12" y1="16" x2="9" y2="20" /><line x1="12" y1="16" x2="15" y2="20" /></g>
                 </svg>
               </span>
               <span className="font-serif">Performance</span>
@@ -306,7 +303,7 @@ export default function PortfolioDetailPage() {
             <CardTitle className="flex items-center gap-3">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-gold-600/10 text-gold-600">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><rect x="4" y="10.5" width="16" height="9" rx="1.5" /><line x1="6" y1="7.5" x2="18" y2="7.5" /><line x1="8" y1="4.5" x2="16" y2="4.5" /></g>
                 </svg>
               </span>
               <span className="font-serif">Holdings</span>
@@ -337,11 +334,11 @@ export default function PortfolioDetailPage() {
                 }`}>
                   {tradeType === "BUY" ? (
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                      <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}><line x1="12" y1="6.5" x2="12" y2="17.5" /><line x1="6.5" y1="12" x2="17.5" y2="12" /></g>
                     </svg>
                   ) : (
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                      <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}><line x1="5.5" y1="12" x2="18.5" y2="12" /></g>
                     </svg>
                   )}
                 </span>

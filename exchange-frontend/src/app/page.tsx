@@ -1,6 +1,3 @@
-// Inline SVG icons below are from Heroicons v1.0.6 (MIT, (c) 2020 Refactoring UI Inc.).
-// See THIRD_PARTY_NOTICES.md at the repository root.
-
 import Link from "next/link";
 import { BrandMark } from "@/components/brand/BrandMark";
 
@@ -76,7 +73,7 @@ export default function HomePage() {
           {/* Scroll indicator */}
           <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
             <svg className="w-6 h-6 text-gold-600/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+              <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><line x1="12" y1="4" x2="12" y2="19" /><polyline points="6,13 12,19 18,13" /></g>
             </svg>
           </div>
         </div>
@@ -104,7 +101,7 @@ export default function HomePage() {
               description="A built-in, deterministic market simulator streams prices for fictional stocks and crypto-assets. No real market data, no real money."
               icon={
                 <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                  <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><polyline points="3,17 9,11 13,14 20,7" /><polyline points="14.5,7 20,7 20,12.5" /></g>
                 </svg>
               }
             />
@@ -113,7 +110,7 @@ export default function HomePage() {
               description="Create multiple portfolios, track your holdings, monitor performance, and analyze your investments."
               icon={
                 <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><rect x="4" y="10.5" width="16" height="9" rx="1.5" /><line x1="6" y1="7.5" x2="18" y2="7.5" /><line x1="8" y1="4.5" x2="16" y2="4.5" /></g>
                 </svg>
               }
             />
@@ -122,7 +119,7 @@ export default function HomePage() {
               description="JWT authentication, rate limiting, and encrypted sessions protect your assets and data."
               icon={
                 <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><polygon points="12,3.5 19,6.3 19,11.5 17.6,16 12,20.5 6.4,16 5,11.5 5,6.3" /><polyline points="9,12 11.2,14.2 15.2,10" /></g>
                 </svg>
               }
             />

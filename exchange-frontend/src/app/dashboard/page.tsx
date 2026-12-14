@@ -1,8 +1,5 @@
 "use client";
 
-// Inline SVG icons below are from Heroicons v1.0.6 (MIT, (c) 2020 Refactoring UI Inc.).
-// See THIRD_PARTY_NOTICES.md at the repository root.
-
 import { useMemo, useState } from "react";
 import { usePortfolios } from "@/hooks/usePortfolio";
 import { useAuth } from "@/hooks/useAuth";
@@ -126,7 +123,7 @@ export default function DashboardPage() {
               className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-gold-600 to-gold-500 text-black font-medium rounded-lg hover:shadow-lg hover:shadow-gold-600/20 transition-all"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}><line x1="12" y1="6.5" x2="12" y2="17.5" /><line x1="6.5" y1="12" x2="17.5" y2="12" /></g>
               </svg>
               Deposit Cash
             </button>
@@ -135,7 +132,7 @@ export default function DashboardPage() {
               className="flex items-center gap-2 px-4 py-2.5 border border-neutral-700 text-neutral-300 font-medium rounded-lg hover:bg-neutral-800 hover:text-white transition-all"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}><line x1="5.5" y1="12" x2="18.5" y2="12" /></g>
               </svg>
               Withdraw
             </button>
@@ -149,7 +146,7 @@ export default function DashboardPage() {
             value={formatCurrency(totalNetWorth)}
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><circle cx="12" cy="12" r="8.5" /><line x1="12" y1="6.5" x2="12" y2="17.5" /><polyline points="14.6,9.2 13.4,8.4 10.6,8.4 9.4,9.4 9.4,10.8 10.6,11.7 13.4,12.3 14.6,13.2 14.6,14.6 13.4,15.6 10.6,15.6 9.4,14.8" /></g>
               </svg>
             }
           />
@@ -160,7 +157,7 @@ export default function DashboardPage() {
             valueColor={totalPnL >= 0 ? "text-success-500" : "text-danger-500"}
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><polyline points="3,17 9,11 13,14 20,7" /><polyline points="14.5,7 20,7 20,12.5" /></g>
               </svg>
             }
           />
@@ -169,7 +166,7 @@ export default function DashboardPage() {
             value={formatCurrency(cashBalance)}
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><rect x="3" y="7" width="18" height="10" rx="1.5" /><circle cx="12" cy="12" r="2.5" /><line x1="6" y1="10" x2="6" y2="14" /><line x1="18" y1="10" x2="18" y2="14" /></g>
               </svg>
             }
           />
@@ -184,7 +181,7 @@ export default function DashboardPage() {
                 <CardTitle className="flex items-center gap-3">
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-gold-600/10 text-gold-600">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                      <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><rect x="4" y="10.5" width="16" height="9" rx="1.5" /><line x1="6" y1="7.5" x2="18" y2="7.5" /><line x1="8" y1="4.5" x2="16" y2="4.5" /></g>
                     </svg>
                   </span>
                   <span className="font-serif">Your Portfolios</span>
@@ -194,7 +191,7 @@ export default function DashboardPage() {
                   className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-neutral-800/80 text-neutral-300 rounded-lg hover:bg-neutral-800 hover:text-white transition-all"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}><line x1="12" y1="6.5" x2="12" y2="17.5" /><line x1="6.5" y1="12" x2="17.5" y2="12" /></g>
                   </svg>
                   Create Portfolio
                 </button>
@@ -235,7 +232,7 @@ export default function DashboardPage() {
                 <CardTitle className="flex items-center gap-3">
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-gold-600/10 text-gold-500">
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                      <g><polygon points="12.00,3.20 14.29,9.24 20.75,9.56 15.71,13.61 17.41,19.84 12.00,16.30 6.59,19.84 8.29,13.61 3.25,9.56 9.71,9.24" /></g>
                     </svg>
                   </span>
                   <span className="font-serif">Watchlist</span>
@@ -252,7 +249,7 @@ export default function DashboardPage() {
                 <CardTitle className="flex items-center gap-3">
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-gold-600/10 text-gold-600">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><circle cx="12" cy="12" r="8.5" /><polyline points="12,7.5 12,12 15.5,14" /></g>
                     </svg>
                   </span>
                   <span className="font-serif">Pending Limit Orders</span>
@@ -269,7 +266,7 @@ export default function DashboardPage() {
                 <CardTitle className="flex items-center gap-3">
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-gold-600/10 text-gold-600">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><circle cx="12" cy="12" r="8.5" /><polyline points="12,7.5 12,12 15.5,14" /></g>
                     </svg>
                   </span>
                   <span className="font-serif">Pending Stop Orders</span>
@@ -291,7 +288,7 @@ export default function DashboardPage() {
               <div className="flex items-center gap-3">
                 <span className="w-10 h-10 rounded-lg bg-gold-600/10 flex items-center justify-center text-gold-600">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><line x1="12" y1="6.5" x2="12" y2="17.5" /><line x1="6.5" y1="12" x2="17.5" y2="12" /></g>
                   </svg>
                 </span>
                 <h2 className="text-lg font-serif text-white">Deposit Cash</h2>
@@ -301,7 +298,7 @@ export default function DashboardPage() {
                 className="text-neutral-500 hover:text-white transition-colors"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}><line x1="6.5" y1="6.5" x2="17.5" y2="17.5" /><line x1="17.5" y1="6.5" x2="6.5" y2="17.5" /></g>
                 </svg>
               </button>
             </div>
@@ -355,7 +352,7 @@ export default function DashboardPage() {
               <div className="flex items-center gap-3">
                 <span className="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center text-red-500">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 12H4" />
+                    <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><line x1="5.5" y1="12" x2="18.5" y2="12" /></g>
                   </svg>
                 </span>
                 <h2 className="text-lg font-serif text-white">Withdraw Cash</h2>
@@ -365,7 +362,7 @@ export default function DashboardPage() {
                 className="text-neutral-500 hover:text-white transition-colors"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}><line x1="6.5" y1="6.5" x2="17.5" y2="17.5" /><line x1="17.5" y1="6.5" x2="6.5" y2="17.5" /></g>
                 </svg>
               </button>
             </div>
@@ -425,7 +422,7 @@ export default function DashboardPage() {
               <div className="flex items-center gap-3">
                 <span className="w-10 h-10 rounded-lg bg-gold-600/10 flex items-center justify-center text-gold-600">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}><rect x="4" y="10.5" width="16" height="9" rx="1.5" /><line x1="6" y1="7.5" x2="18" y2="7.5" /><line x1="8" y1="4.5" x2="16" y2="4.5" /></g>
                   </svg>
                 </span>
                 <h2 className="text-lg font-serif text-white">Create Portfolio</h2>
@@ -435,7 +432,7 @@ export default function DashboardPage() {
                 className="text-neutral-500 hover:text-white transition-colors"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}><line x1="6.5" y1="6.5" x2="17.5" y2="17.5" /><line x1="17.5" y1="6.5" x2="6.5" y2="17.5" /></g>
                 </svg>
               </button>
             </div>

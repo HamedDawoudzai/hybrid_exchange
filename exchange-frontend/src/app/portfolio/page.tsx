@@ -1,8 +1,5 @@
 "use client";
 
-// Inline SVG icons below are from Heroicons v1.0.6 (MIT, (c) 2020 Refactoring UI Inc.).
-// See THIRD_PARTY_NOTICES.md at the repository root.
-
 import { useState } from "react";
 import { toast } from "sonner";
 import { usePortfolios } from "@/hooks/usePortfolio";
@@ -91,7 +88,7 @@ export default function PortfolioPage() {
               <div className="flex items-center gap-3 mb-6">
                 <span className="w-8 h-8 rounded bg-gold-600/10 flex items-center justify-center text-gold-600">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    <g strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}><line x1="12" y1="6.5" x2="12" y2="17.5" /><line x1="6.5" y1="12" x2="17.5" y2="12" /></g>
                   </svg>
                 </span>
                 <h2 className="text-lg font-serif text-white">Create Portfolio</h2>

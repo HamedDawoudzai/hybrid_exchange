@@ -1,8 +1,5 @@
 "use client";
 
-// Inline SVG icons below are from Heroicons v1.0.6 (MIT, (c) 2020 Refactoring UI Inc.).
-// See THIRD_PARTY_NOTICES.md at the repository root.
-
 import { useState, useEffect } from "react";
 import { useWatchlist, useIsInWatchlist } from "@/hooks/useWatchlist";
 import { toast } from "sonner";
@@ -66,12 +63,10 @@ export function WatchlistStar({ symbol, size = "md" }: WatchlistStarProps) {
         stroke="currentColor"
         viewBox="0 0 24 24"
       >
-        <path
+        <g
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
-        />
+          strokeWidth={1.5}><polygon points="12.00,3.20 14.29,9.24 20.75,9.56 15.71,13.61 17.41,19.84 12.00,16.30 6.59,19.84 8.29,13.61 3.25,9.56 9.71,9.24" /></g>
       </svg>
     </button>
   );
